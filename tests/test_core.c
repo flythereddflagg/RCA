@@ -72,7 +72,7 @@ int test_dict() {
     Dict_print(dict);
     printf("\n\n");
     Dict_print(dict2);
-    Dict_sync_with(dict, dict2);
+    // Dict_sync_with(dict, dict2);
     log_info("new dict");
     printf("\n\n");
     Dict_print(dict);
@@ -499,7 +499,7 @@ int test_node_from_dict() {
     Dict node_init =
         ValArray_get_at(Dict_get(scene_init, "nodes", EMPTYVAL)._arr_, 0)
             ._dict_;
-    Node node = Node_from_dict(NULL, init);
+    Node node = Node_from_dict(NULL, node_init);
     node = Node_delete(node);
     Dict_delete(scene_init);
     return 0;

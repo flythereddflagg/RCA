@@ -46,8 +46,26 @@ def build():
     RUN_CMD(f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS} {INCLUDES}")
     print("-- BUILD COMMAND COMPLETE --")
 
-def clean(): pass
-def clean_all(): pass
+def clean():
+    RUN_CMD("rm -rf ./build")
+    RUN_CMD("rm -rf ./dist")
+    RUN_CMD("rm -rf ./.flatpak-builder")
+    RUN_CMD("rm -f *.AppImage")
+    RUN_CMD(f"rm -f {OUT}")
+    RUN_CMD(f"rm -f {SRC_DIR}/**/*.o")
+    RUN_CMD(f"rm -f {SRC_DIR}/*.o")
+    RUN_CMD("rm -f *.a")
+    RUN_CMD(f"rm -f {TMP_TXT}")
+
+# clean_all: clean
+
+def clean_all():
+    clean()
+    RUN_CMD("rm -rf ./lib")
+    RUN_CMD("rm -rf ./.raylib")
+    RUN_CMD("rm -rf **.tar*")
+    RUN_CMD("rm -rf **.zip*")
+
 def core():
     for filename in _pl.Path(".").glob(f"{SRC_DIR}/core/*.c"):
         print(filename)
@@ -83,19 +101,28 @@ def run():
     build()
     RUN_CMD(f"./{OUT}")
 
-def test(tests:list):
+def test(tests:list[str]):
     for main in tests:
         main = main.upper()
+        print(f"--- TESTING {main} ---\n")
         RUN_CMD(
-            f"{CC} {CFLAGS} {TEST_FILE} -o {OUT} {LIBS} {INCLUDES} "\
-            f"-D__{main}_MAIN__ -lrca_core"
+            f"{CC} {CFLAGS} {TEST_FILE} -o {OUT} {LIBS} -lrca_core {INCLUDES} "\
+            f"-D__{main}_MAIN__ "
         )
         RUN_CMD(f"./{OUT}")
+        print(f"\n--- TEST OF {main} COMPLETE ---")
+
 
 def test_all():
-    with open("./tests/test_core.c") as f:
-        mains = [line for line in f.readlines() if "MAIN" in line]
-    print(mains)
+    with open(TEST_FILE) as f:
+        mains = [
+            line.strip().replace("#ifdef __", "").replace("_MAIN__", "") 
+            for line in f.readlines() 
+            if "MAIN" in line
+        ]
+    
+    # print(mains)
+    test(mains)
 
 def web(): pass
 

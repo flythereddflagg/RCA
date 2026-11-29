@@ -143,11 +143,10 @@ int CameraRCA_player_fov(Node node) {
     Vector2 movement_direction =
         Vector2Normalize(((Player)player->parent->attr)->move->direction);
 
-    
     Vector2 relative_camera_position = Vector2Scale(movement_direction, slack);
     Vector2 pan_to =
         Vector2Add(center_screen_to_player, relative_camera_position);
-    if (Vector2LengthSqr(pan_to) < 1.0){
+    if (Vector2LengthSqr(pan_to) < 1.0) {
         // to avoid pointless calculation for floats
         return 0;
     }
@@ -213,4 +212,3 @@ int CameraRCA_stop_at_border(Node node) {
 error:
     return -1;
 }
-
