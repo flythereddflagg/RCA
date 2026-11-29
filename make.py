@@ -7,7 +7,8 @@ import pathlib as _pl
 CC = "gcc"
 # CFLAGS = "-g -Wall -fanalyzer"
 CFLAGS = "-g -Wall"
-SRC = "./csrc/**/*.c ./csrc/*.c"
+# SRC = "./csrc/**/*.c ./csrc/*.c"
+SRC = "./csrc/*.c"
 SRC_DIR = "./csrc"
 INCLUDE_DIR = "./include"
 INCLUDES = f"-I{INCLUDE_DIR}"
@@ -66,14 +67,15 @@ def clean_all():
     RUN_CMD("rm -rf **.tar*")
     RUN_CMD("rm -rf **.zip*")
 
-def core():
-    for filename in _pl.Path(".").glob(f"{SRC_DIR}/core/*.c"):
+def test_lib():
+    print([str(filename) for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c")])
+    for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c"):
         print(filename)
         RUN_CMD(
             f"{CC} {CFLAGS} -c {filename} -o "\
             f"{str(filename)[:-2]}.o {INCLUDES}"
         )
-        RUN_CMD(f"ar rcs ./lib/librca_core.a {SRC_DIR}/core/*.o")
+    RUN_CMD(f"ar rcs ./lib/librca_core.a {SRC_DIR}/*.o")
 
 def debug(): pass
 
