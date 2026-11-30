@@ -4,6 +4,8 @@ import subprocess as _sp
 import re as _re
 import pathlib as _pl
 
+
+
 CC = "gcc"
 # CFLAGS = "-g -Wall -fanalyzer"
 CFLAGS = "-g -Wall"
@@ -71,6 +73,8 @@ def test_lib():
     print([str(filename) for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c")])
     for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c"):
         print(filename)
+        if "main" in str(filename):
+            continue
         RUN_CMD(
             f"{CC} {CFLAGS} -c {filename} -o "\
             f"{str(filename)[:-2]}.o {INCLUDES}"
@@ -89,12 +93,7 @@ def get_raylib_web(): pass
 def get_deps(): pass
 
 def help():
-    command_txt = [
-        thing 
-        for thing in list(globals().keys()) 
-        if thing == thing.lower() and "_" not in thing
-    ]
-    print(f"No command selected. Must be one of:\n{command_txt}")
+    print(f"No command selected. Must be one of:\n{COMMAND_TXT}")
 
 def mem_all(): pass
 def mem_check(): pass
@@ -129,16 +128,18 @@ def test_all():
 def web(): pass
 
 
+COMMAND_TXT = [
+    thing 
+    for thing in list(globals().keys()) 
+    if thing == thing.lower() and not thing.startswith("_")
+]
+
 if __name__ == "__main__":
-    command_txt = [
-        thing 
-        for thing in list(globals().keys()) 
-        if thing == thing.lower() and not thing.startswith("_")
-    ]
+
     if len(_sys.argv) < 2:
         help()
     else:
-        if _sys.argv[1] not in command_txt:
+        if _sys.argv[1] not in COMMAND_TXT:
             raise ValueError(f"invalid command supplied: '{_sys.argv[1]}'")
         recipe = globals()[_sys.argv[1]]
         if len(_sys.argv) > 2:
