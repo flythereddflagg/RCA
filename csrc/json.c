@@ -8,6 +8,7 @@ DynValue Json_parse_file(char *filename) {
     char cur = '\0';
     for (size_t i = 0; i < text_len; i++) {
         printf(" %c", text[i]);
+        cur = text[i];
     }
 error:
     UnloadFileText(text);
