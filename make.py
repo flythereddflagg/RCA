@@ -46,7 +46,7 @@ def RUN_CMD(cmd):
 
 
 def build():
-    RUN_CMD(f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS} {INCLUDES}")
+    RUN_CMD(f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS} {INCLUDES} -D__MAIN__")
     print("-- BUILD COMMAND COMPLETE --")
 
 def clean():
@@ -73,8 +73,6 @@ def test_lib():
     print([str(filename) for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c")])
     for filename in _pl.Path(".").glob(f"{SRC_DIR}/*.c"):
         print(filename)
-        if "main" in str(filename):
-            continue
         RUN_CMD(
             f"{CC} {CFLAGS} -c {filename} -o "\
             f"{str(filename)[:-2]}.o {INCLUDES}"
@@ -107,8 +105,8 @@ def test(tests:list[str]):
         main = main.upper()
         print(f"--- TESTING {main} ---\n")
         RUN_CMD(
-            f"{CC} {CFLAGS} {TEST_FILE} -o {OUT} {LIBS} -lrca_core {INCLUDES} "\
-            f"-D__{main}_MAIN__ "
+            f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS}  {INCLUDES} "\
+            f"-D__{main}_MAIN__"
         )
         RUN_CMD(f"./{OUT}")
         print(f"\n--- TEST OF {main} COMPLETE ---")
