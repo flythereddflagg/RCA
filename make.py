@@ -82,7 +82,7 @@ def test_lib():
 def debug(): pass
 
 def format():
-    RUN_CMD(f"clang-format -i {SRC_DIR}/**/*.*")
+    # RUN_CMD(f"clang-format -i {SRC_DIR}/**/*.*")
     RUN_CMD(f"clang-format -i {SRC_DIR}/*.*")
     RUN_CMD(f"clang-format -i {INCLUDE_DIR}/*.*")
 

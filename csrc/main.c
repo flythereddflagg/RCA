@@ -14,9 +14,8 @@ error:
 }
 #endif
 
-
 #ifdef __BITMASK_MAIN__
-#include "bitmask.h" 
+#include "bitmask.h"
 #include <stdio.h>
 
 int main() {
@@ -60,7 +59,7 @@ int test_dict() {
     log_info("compile successful");
     Dict dict = Dict_new();
     Dict dict2 = Dict_new();
-    
+
     Dict_set(dict, "pickle", INT, dynval(_int_, 25));
     Dict_set(dict, "cheese", STR, dynval(_str_, Lstring_new("23")));
     Dict_set(dict, "crackers", STR,
@@ -98,7 +97,7 @@ int test_dict() {
     Dict_print(dict2);
     printf("\n\n");
     dict = Dict_delete(dict);
-    
+
     dict2 = Dict_delete(dict2);
     return 0;
 }
@@ -607,7 +606,7 @@ int main() {
 
 #ifdef __JSON_MAIN__
 #include "json.h"
-int main(){
+int main() {
     DynValue val = Json_parse_file("assets/actor/larry/face.json");
     return 0;
 }
