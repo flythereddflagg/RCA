@@ -87,18 +87,22 @@ int Json_parser_parse(struct JsonParserState *parser, struct JsonEvent *event) {
             switch (parser->text[parser->cursor]) {
             case '{':
                 event->type = YAML_MAPPING_START_EVENT;
+                parser->cursor++;
                 return 1;
                 break;
             case '}':
                 event->type = YAML_MAPPING_END_EVENT;
+                parser->cursor++;
                 return 1;
                 break;
             case '[':
                 event->type = YAML_SEQUENCE_START_EVENT;
+                parser->cursor++;
                 return 1;
                 break;
             case ']':
                 event->type = YAML_SEQUENCE_END_EVENT;
+                parser->cursor++;
                 return 1;
                 break;
             case '"':
@@ -111,21 +115,24 @@ int Json_parser_parse(struct JsonParserState *parser, struct JsonEvent *event) {
                     parser->in_str = true;
                 }
                 break;
-            case ':':
             case ',':
 
                 event->value[event->value_length] = '\0';
                 event->type = YAML_SCALAR_EVENT;
+                parser->cursor++;
                 return 1;
+                break;
+            case ':':
                 break;
             case '\n':
+                break;
             case ' ':
+                break;
             case '\t':
-                event->type = YAML_NO_EVENT;
-                return 1;
                 break;
             default:
-                event->value[event->value_length] = parser->text[parser->cursor];
+                event->value[event->value_length] =
+                    parser->text[parser->cursor];
                 event->value_length++;
                 break;
             }
@@ -162,10 +169,12 @@ DynValue Json_parse_file(char *filename) {
     check(parser.text, "text could not load");
     parser.text_len = strlen(parser.text);
     parser.cursor = 0;
-
+    printf("%c", parser.text[parser.cursor]);
+    printf("%s", event.value);
     bool key = false;
     while (Json_parser_parse(&parser, &event)) {
-        debug("%s", event.value);
+        printf("%c", parser.text[parser.cursor]);
+        printf("|%s>", event.value);
         if (out_obj._obj_ == NULL && cur_obj._obj_ != NULL)
             out_obj = cur_obj;
         switch (event.type) {
