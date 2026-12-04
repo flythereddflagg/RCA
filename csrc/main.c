@@ -608,6 +608,7 @@ int main() {
 #include "json.h"
 int main() {
     DynValue val = Json_parse_file("assets/actor/larry/face.json");
+    Dict_print(val._dict_);
     return 0;
 }
 #endif
