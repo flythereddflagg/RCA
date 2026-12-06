@@ -14,7 +14,8 @@ DynValue Json_parse_file(char *filename) {
     DynValue out_obj = EMPTYVAL;
     // char val_buffer[BUFFER_SIZE] = {'\0'};
     DynValue stack[MAX_NEST_DEPTH] = {EMPTYVAL};
-    size_t depth = 0;
+    JsonState levels[MAX_NEST_DEPTH] = {JSON_NO_STATE};
+    int depth = -1;
     char *text = LoadFileText(filename);
     check(text, "text is NULL");
     size_t text_len = strlen(text);
@@ -29,19 +30,30 @@ DynValue Json_parse_file(char *filename) {
             }
             printf("{ ");
             depth++;
+            stack[depth]._dict_ = Dict_new();
             break;
         case '}':
-            depth --;
+            depth--;
             printf("}\n");
             for (size_t j = 0; j < depth; j++) {
                 printf("  ");
             }
             break;
         case '[':
-            printf("[");
+            printf("\n");
+            for (size_t j = 0; j < depth; j++) {
+                printf("  ");
+            }
+            printf("[ ");
+            depth++;
+            stack[depth]._arr_ = ValArray_new();
             break;
         case ']':
+            depth--;
             printf("]\n");
+            for (size_t j = 0; j < depth; j++) {
+                printf("  ");
+            }
             break;
         case ',':
             printf(", ");
