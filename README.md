@@ -16,25 +16,6 @@ Free falling, Larry supposes that, while he couldn't save his village, he would 
 
 ... and this time, fate obliges his desire. Waking up bruised and sore but miraculously unharmed in the meadows of Red Castle valley, Larry takes his first steps on his long journey to become the legendary **Red Castle Avenger!**
 
-## Build from Source
-1. Python distribution installed (Python >= 3.10)
-1. *Recommended*: Set up a virtual environment in Python to run the build
-1. Run the build command from the project's root directory
-1. Dependencies should be downloaded, installed and the project built in the project directory
-```bash
-# set up a virtual environment on Linux
-python -m venv build_env
-source ./build_env/bin/activate
+## build
 
-# set up a virtual environment on Windows
-python -m venv build_env
-./build_env/Scripts/activate.bat
-
-# build command
-python setup.py build
-```    
-
-
-
-
-
+tdb
