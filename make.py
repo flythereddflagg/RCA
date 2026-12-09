@@ -8,7 +8,7 @@ import pathlib as _pl
 
 CC = "gcc"
 # CFLAGS = "-g -Wall -fanalyzer"
-CFLAGS = "-g -Wall"
+CFLAGS = "-g -Wall -std=c99"
 # SRC = "./csrc/**/*.c ./csrc/*.c"
 SRC = "./csrc/*.c"
 SRC_DIR = "./csrc"
@@ -16,7 +16,7 @@ INCLUDE_DIR = "./include"
 INCLUDES = f"-I{INCLUDE_DIR}"
 RAYLIB_VERSION = "6.0"
 TMP_TXT = "mem_check_all.txt"
-TEST_FILE = "./tests/test_core.c"
+TEST_FILE = "./csrc/main.c"
 LIBS = " -L./lib -lm -lyaml" 
 LIBS += " -lraylib '-Wl,-rpath,$ORIGIN/lib'" # needed to point to .so files
 
@@ -102,7 +102,8 @@ def run():
 
 def test(tests:list[str]):
     for main in tests:
-        main = main.upper()
+        main = main.upper() if "MAIN" not in main.upper() else ""
+        if not main: continue
         print(f"--- TESTING {main} ---\n")
         RUN_CMD(
             f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS}  {INCLUDES} "\
