@@ -604,16 +604,6 @@ int main() {
 }
 #endif
 
-#ifdef __JSON_MAIN__
-#include "json.h"
-int main() {
-    DynValue val = Json_parse_file("assets/actor/larry/face.json");
-    printf("\n\nFINAL DICT -> ");
-    Dict_print(val._dict_);
-    return 0;
-}
-#endif
-
 #ifdef __NODE_MAIN__
 #include "node.h"
 #include "yaml_parse.h"

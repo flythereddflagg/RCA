@@ -8,7 +8,7 @@ import pathlib as _pl
 
 CC = "gcc"
 # CFLAGS = "-g -Wall -fanalyzer"
-CFLAGS = "-g -Wall -std=c99"
+CFLAGS = "-g -Wall -std=gnu17"
 # SRC = "./csrc/**/*.c ./csrc/*.c"
 SRC = "./csrc/*.c"
 SRC_DIR = "./csrc"
