@@ -29,7 +29,7 @@ DynTypeVal Json_parse_value(char *cstring) {
     float f_val = strtof(str_value.cstring, NULL);
     if (Lstring_cstring_equal("0", str_value.cstring)) {
         value = dynval(_int_, 0);
-            type = INT;
+        type = INT;
         str_value = Lstring_delete(str_value);
     } else {
         if (i_val == 0 && f_val == 0.0f) { // so not a number
@@ -46,19 +46,16 @@ DynTypeVal Json_parse_value(char *cstring) {
                 value = dynval(_bool_, false);
                 type = BOOL;
 
-
                 str_value = Lstring_delete(str_value);
             } else {
                 if (Lstring_cstring_equal("", str_value.cstring)) {
                     value = dynval(_obj_, NULL);
                     type = NONE;
 
-
                     str_value = Lstring_delete(str_value);
                 } else {
                     value = dynval(_str_, str_value);
                     type = STR;
-
 
                     // DO NOT DELETE IF ITS A STRING
                     // str_value = Lstring_delete(str_value);
@@ -71,17 +68,15 @@ DynTypeVal Json_parse_value(char *cstring) {
             value = dynval(_int_, i_val);
             type = INT;
 
-
             Lstring_delete(str_value);
         } else {
             value = dynval(_float_, f_val);
             type = FLOAT;
 
-
             Lstring_delete(str_value);
         }
     }
-    
+
     Lstring_delete(val_copy);
     return (DynTypeVal){.value = value, .type = type};
 }
@@ -93,9 +88,9 @@ int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val) {
                                type_value.value),
               "ARR append failed");
     } else if (state == JSON_MAP_STATE) {
-        check(!Dict_set(stack_val._dict_, key, type_value.type,
-                        type_value.value),
-              "DICT set failed");
+        check(
+            !Dict_set(stack_val._dict_, key, type_value.type, type_value.value),
+            "DICT set failed");
     }
     memset(val, '\0', BUFFER_SIZE * sizeof(char));
     memset(key, '\0', BUFFER_SIZE * sizeof(char));
