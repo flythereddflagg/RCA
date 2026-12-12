@@ -55,7 +55,7 @@ error:
     return -1;
 }
 
-int Dict_set(Dict dict, char *cstring, DynType type, DynValue val) {
+error_int Dict_set(Dict dict, char *cstring, DynType type, DynValue val) {
     check(dict, "invalid dict supplied");
     check(cstring && cstring[0], "invalid key supplied: '%s'", cstring);
     Lstring key = Lstring_new(cstring);
@@ -79,7 +79,7 @@ error:
     return -1;
 }
 
-int Dict_delkey(Dict dict, char *cstring) {
+error_int Dict_delkey(Dict dict, char *cstring) {
     check(dict, "invalid dict supplied");
     check(cstring && cstring[0], "invalid key '%s' supplied", cstring);
     Lstring key = to_Lstring(cstring);
@@ -133,7 +133,7 @@ error:
     return false;
 }
 
-int Dict_sync_with(Dict dict, Dict new_vals) {
+error_int Dict_sync_with(Dict dict, Dict new_vals) {
     /*
      * overwrites values in 'dict' with those in 'new_vals', it then copies all
      * data from dict into new_vals so that both dicts are "synced"
@@ -160,7 +160,7 @@ error:
     return -1;
 }
 
-int Dict_clear(Dict dict) {
+error_int Dict_clear(Dict dict) {
     /*
      * clears dict of values so ownership is relinquished. USE WITH CAUTION
      */
@@ -376,7 +376,7 @@ Dict Dict_delete(Dict dict) {
 
 #ifdef __DICT_TEST__
 #include "dict.h"
-int test_dict() {
+error_int test_dict() {
     log_info("compile successful");
     Dict dict = Dict_new();
     Dict dict2 = Dict_new();

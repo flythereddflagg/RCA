@@ -3,12 +3,12 @@
 #include "node.h"
 #include "nodelist.h"
 
-int Node_setup(Node node) { return 0; } // dummy setup function
+error_int Node_setup(Node node) { return 0; } // dummy setup function
 
 NodeGroup NodeGroup_new() { return ObjList_new(); }
 NodeGroup NodeGroup_delete(NodeGroup group) { return ObjList_delete(group); }
 
-int NodeGroup_add(NodeGroup group, Node node) {
+error_int NodeGroup_add(NodeGroup group, Node node) {
     check(group, "group is NULL");
     check(node, "node is NULL");
     check(!ObjList_push(group, node), "group add failed");
@@ -31,7 +31,7 @@ error:
 bool NodeGroup_has(NodeGroup group, Node node) {
     return ObjList_has(group, node);
 }
-int NodeGroup_update(NodeGroup group) {
+error_int NodeGroup_update(NodeGroup group) {
     check(group, "group is NULL");
     Lnode current = group->head;
     Node node = NULL;
@@ -46,11 +46,11 @@ int NodeGroup_update(NodeGroup group) {
 error:
     return -1;
 }
-int NodeGroup_draw(NodeGroup group, Node surface) { return 0; }
+error_int NodeGroup_draw(NodeGroup group, Node surface) { return 0; }
 
 // ####################################################
 
-int Node_update(const Node node) { return 0; }
+error_int Node_update(const Node node) { return 0; }
 
 Node Node_new() {
     Node node = (Node)malloc(sizeof(struct NodeData));
@@ -91,7 +91,7 @@ Node Node_delete(Node node) {
 error:
     return NULL;
 }
-int Node_add(Node node, NodeGroup group) { return NodeGroup_add(group, node); }
+error_int Node_add(Node node, NodeGroup group) { return NodeGroup_add(group, node); }
 Node Node_remove(Node node, NodeGroup group) {
     return NodeGroup_remove(group, node);
 }
@@ -125,7 +125,7 @@ bool Node_alive(Node node) {
 error:
     return false;
 }
-int Node_add_child(const Node node, Node child) {
+error_int Node_add_child(const Node node, Node child) {
     check(node, "given node is NULL");
     check(child, "given child is NULL");
     child->parent = node;
@@ -135,7 +135,7 @@ error:
     return -1;
 }
 
-int Node_setup_children(Node node) {
+error_int Node_setup_children(Node node) {
     check(node, "Node is NULL");
     check(node->init, "Node->init is NULL");
     ValArray children = Dict_get(node->init, "children", EMPTYVAL)._arr_;

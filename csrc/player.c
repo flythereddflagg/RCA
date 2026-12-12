@@ -1,7 +1,7 @@
 
 #include "player.h"
 
-int Player_setup(Node node) {
+error_int Player_setup(Node node) {
     check(node, "Node is NULL");
     check(Lstring_equal(node->type, to_Lstring("Player")),
           "Node->type is '" LSTRING_FMT "', not Player",
@@ -33,7 +33,7 @@ Node Player_delete(Node node) {
 error:
     return NULL;
 }
-int Player_update(Node node) {
+error_int Player_update(Node node) {
     check(!Player_apply_input(node), "Apply input failed");
 
     return 0;
@@ -45,7 +45,7 @@ error:
     case _button_:                                                             \
         movement_direction._dir_ = movement_direction._dir_ _oper_ action.val; \
         break
-int Player_apply_input(Node node) {
+error_int Player_apply_input(Node node) {
     Player player = (Player)(node->attr);
     check(node, "node is NULL");
     Input game_input = node->scene->game->input;

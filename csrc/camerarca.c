@@ -1,6 +1,6 @@
 #include "camerarca.h"
 
-int CameraRCA_setup(Node node) {
+error_int CameraRCA_setup(Node node) {
     check(node, "Node is NULL");
     check(Lstring_equal(node->type, to_Lstring("Camera")),
           "Node->type is '" LSTRING_FMT "', not Camera",
@@ -26,7 +26,7 @@ int CameraRCA_setup(Node node) {
 error:
     return -1;
 }
-int CameraRCA_update(Node node) {
+error_int CameraRCA_update(Node node) {
     check(node, "node is NULL");
     check(node->attr, "node->attr is NULL");
     CameraRCA camera = (CameraRCA)node->attr;
@@ -78,7 +78,7 @@ Node CameraRCA_delete(Node node) {
 error:
     return NULL;
 }
-int CameraRCA_pan(Node node, Vector2 vector) {
+error_int CameraRCA_pan(Node node, Vector2 vector) {
     if (!vector.x && !vector.y) {
         return 0;
     }
@@ -106,7 +106,7 @@ error:
     return -1;
 }
 
-int CameraRCA_follow_player(Node node) {
+error_int CameraRCA_follow_player(Node node) {
     check(node, "node is NULL");
     Node player = Scene_get_player(node->scene, 0);
     check(player, "Player is NULL");
@@ -126,7 +126,7 @@ error:
     return -1;
 }
 
-int CameraRCA_player_fov(Node node) {
+error_int CameraRCA_player_fov(Node node) {
     check(node, "node is NULL");
     Node player = Scene_get_player(node->scene, 0);
     check(player, "Player is NULL");
@@ -158,7 +158,7 @@ error:
     return -1;
 }
 
-int CameraRCA_screenshake(Node node, double length, double scale) { return 0; }
+error_int CameraRCA_screenshake(Node node, double length, double scale) { return 0; }
 
 Vector2 CameraRCA_add_slack(Vector2 vector, double slack) {
     double movex = vector.x, movey = vector.y;
@@ -178,7 +178,7 @@ Vector2 CameraRCA_add_slack(Vector2 vector, double slack) {
 
     return (Vector2){movex, movey};
 }
-int CameraRCA_stop_at_border(Node node) {
+error_int CameraRCA_stop_at_border(Node node) {
     check(node, "node is NULL");
     double screen_w = node->scene->game->draw_surface.texture.width;
     double screen_h = node->scene->game->draw_surface.texture.height;

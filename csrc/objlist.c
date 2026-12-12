@@ -9,7 +9,7 @@ ObjList ObjList_new() {
 error:
     return list;
 }
-int ObjList_push(ObjList list, void *obj) {
+error_int ObjList_push(ObjList list, void *obj) {
     check(list, "list is NULL");
     Lnode new_node = (Lnode)malloc(sizeof(struct LnodeData));
     check_mem(new_node);
@@ -105,7 +105,7 @@ error:
     return NULL;
 }
 
-int ObjList_insert(ObjList list, size_t index, void *obj) {
+error_int ObjList_insert(ObjList list, size_t index, void *obj) {
     check(list, "list is NULL");
     if (index == list->length)
         return ObjList_push(list, obj);
@@ -193,7 +193,7 @@ bool ObjList_has(ObjList list, void *obj) {
 error:
     return false;
 }
-int ObjList_extend(ObjList list1, ObjList list2) {
+error_int ObjList_extend(ObjList list1, ObjList list2) {
     check(list1, "list 1 is null");
     check(list2, "list 2 is null");
     for (size_t i = 0; i < list2->length; i++) {

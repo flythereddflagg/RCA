@@ -20,6 +20,8 @@ Adapted by Mark Redd
 #include <stdio.h>
 #include <string.h>
 
+typedef int error_int;
+
 #ifdef NDEBUG
 #define debug(M, ...)
 #else

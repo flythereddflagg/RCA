@@ -67,7 +67,7 @@ error:
     return NONE;
 }
 
-int ValArray_set_at(ValArray arr, int index, DynType type, DynValue val) {
+error_int ValArray_set_at(ValArray arr, int index, DynType type, DynValue val) {
     check(arr, "array is NULL");
     index = index < 0 ? arr->length + index : index;
     check(index < arr->length && index > (-arr->length),
@@ -78,7 +78,7 @@ int ValArray_set_at(ValArray arr, int index, DynType type, DynValue val) {
 error:
     return -1;
 }
-int ValArray_append(ValArray arr, DynType type, DynValue val) {
+error_int ValArray_append(ValArray arr, DynType type, DynValue val) {
     check(arr, "array is NULL");
     check(arr->length <= VALARRAYSIZE, "Array is full");
     arr->length += 1;
@@ -87,7 +87,7 @@ error:
     return -1;
 }
 
-int ValArray_insert(ValArray arr, int index, DynType type, DynValue val) {
+error_int ValArray_insert(ValArray arr, int index, DynType type, DynValue val) {
     check(arr, "array is NULL");
     index = index < 0 ? arr->length + index : index;
     if (index == arr->length) {
@@ -135,7 +135,7 @@ error:
     return false;
 }
 
-int ValArray_extend(ValArray arr1, ValArray arr2) {
+error_int ValArray_extend(ValArray arr1, ValArray arr2) {
     check(arr1 && arr2, "one of the given arrays is NULL");
     for (int i = 0; i < arr2->length; i++) {
         check(-1 != ValArray_append(arr1, arr2->types[i], arr2->vals[i]),

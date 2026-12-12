@@ -17,7 +17,7 @@ bool Input_in_held(Input input, Action a) {
     return false;
 }
 
-int Input_update(Input input) {
+error_int Input_update(Input input) {
     check(input, "input object is NULL");
     Input_hot_plug_check(input);
     // maybe do -3- add more player controls player one only for now

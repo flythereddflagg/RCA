@@ -2,7 +2,7 @@
 #include "decal.h"
 // TODO make decal and sprite the same thing? I.e. NOT a node? just something we
 // can add to a node?
-int Decal_setup(Node node) {
+error_int Decal_setup(Node node) {
     check(node, "Node is NULL");
     check(Lstring_equal(node->type, to_Lstring("Decal")),
           "Node->type is '" LSTRING_FMT "', not Decal",
@@ -46,4 +46,4 @@ Node Decal_delete(Node node) {
 error:
     return NULL;
 }
-int Decal_update(Node node) { return 0; }
+error_int Decal_update(Node node) { return 0; }

@@ -26,7 +26,7 @@ error:
     return v_screen;
 }
 
-int Game_draw_frame(Game game) {
+error_int Game_draw_frame(Game game) {
     check(game, "game is NULL");
 
     RenderTexture2D v_screen = game->draw_surface;
@@ -124,7 +124,7 @@ Game Game_delete(Game game) {
 
     return NULL;
 }
-int Game_load_scene(Game game, char *yaml_path, ValArray add_in) {
+error_int Game_load_scene(Game game, char *yaml_path, ValArray add_in) {
     game->scene = Scene_new(game, "./assets/scene/test_scene.yaml", NULL, NULL);
     check(game->scene, "scene is NULL");
     check(!Scene_setup(game->scene), "scene setup failed");
@@ -133,7 +133,7 @@ error:
     return -1;
 }
 
-int Game_logic(Game game) {
+error_int Game_logic(Game game) {
     check(game, "game is NULL");
     if (game->scene && !game->paused) {
         check(!Scene_update(game->scene), "Scene update failed");
@@ -143,7 +143,7 @@ error:
     return -1;
 }
 
-int Game_loop_steps(Game game) {
+error_int Game_loop_steps(Game game) {
     check(!Input_update(game->input), "Input error");
     check(!Game_logic(game), "Game Logic error");
     check(!Game_draw_frame(game), "Draw error");
@@ -152,7 +152,7 @@ error:
     return -1;
 }
 
-int Game_run(Game game) {
+error_int Game_run(Game game) {
     int rc = Game_load_scene(
         game, Dict_get(game->settings, "initial_scene", EMPTYVAL)._str_.cstring,
         Dict_get(game->settings, "init_add_in", EMPTYVAL)._arr_);

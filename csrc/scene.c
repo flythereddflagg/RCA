@@ -47,7 +47,7 @@ Scene Scene_delete(Scene scene) {
     return NULL;
 }
 
-int Scene_place_node(Scene scene, Node node, ValArray groups, ValArray start,
+error_int Scene_place_node(Scene scene, Node node, ValArray groups, ValArray start,
                      const bool active) {
     check(scene, "scene is NULL");
     check(node, "node is NULL");
@@ -124,7 +124,7 @@ int Scene_place_node(Scene scene, Node node, ValArray groups, ValArray start,
 error:
     return -1;
 }
-int Scene_update(Scene scene) {
+error_int Scene_update(Scene scene) {
     check(scene, "Scene is null");
     if (scene->paused) {
         NodeGroup pause_group =
@@ -141,7 +141,7 @@ error:
     return -1;
 }
 
-int Scene_setup(Scene scene) {
+error_int Scene_setup(Scene scene) {
     check(scene, "scene is NULL");
     char *group_name = NULL;
     // guarentee background exists
@@ -194,7 +194,7 @@ int Scene_setup(Scene scene) {
 error:
     return -1;
 }
-int Scene_deconstruct(Scene scene) {
+error_int Scene_deconstruct(Scene scene) {
     check(scene, "Scene is NULL");
     check(scene->all_nodes, "scene->all_nodes is NULL");
     // if save_scene:

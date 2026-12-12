@@ -81,7 +81,7 @@ DynTypeVal Json_parse_value(char *cstring) {
     return (DynTypeVal){.value = value, .type = type};
 }
 
-int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val,
+error_int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val,
                  bool is_str) {
     DynTypeVal type_value =
         is_str ? (DynTypeVal){.type = STR, .value = dynval(_str_, Lstring_new(val))}
