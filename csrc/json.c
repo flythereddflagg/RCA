@@ -21,7 +21,7 @@ DynTypeVal Json_parse_value(char *cstring) {
     */
     Lstring str_value = Lstring_new(cstring);
     Lstring val_copy = Lstring_new(str_value.cstring);
-    printf("%s -> ", val_copy.cstring);
+    // printf("%s -> ", val_copy.cstring);
 
     DynValue value = EMPTYVAL;
     DynType type = NONE;
@@ -81,13 +81,17 @@ DynTypeVal Json_parse_value(char *cstring) {
     return (DynTypeVal){.value = value, .type = type};
 }
 
-int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val) {
-    DynTypeVal type_value = Json_parse_value(val);
+int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val,
+                 bool is_str) {
+    DynTypeVal type_value =
+        is_str ? (DynTypeVal){.type = STR, .value = dynval(_str_, Lstring_new(val))}
+               : Json_parse_value(val);
     if (state == JSON_SEQ_STATE) {
         check(!ValArray_append(stack_val._arr_, type_value.type,
                                type_value.value),
               "ARR append failed");
     } else if (state == JSON_MAP_STATE) {
+        check(!Dict_key_in(stack_val._dict_, key), "Overwrite key \"%s\"", key);
         check(
             !Dict_set(stack_val._dict_, key, type_value.type, type_value.value),
             "DICT set failed");
@@ -103,6 +107,7 @@ error:
 DynValue Json_parse_file(char *filename) {
     DynValue out_obj = EMPTYVAL;
     bool in_str = false;
+    bool next_is_str = false;
     size_t cur_length = 0;
     char str_buffer[BUFFER_SIZE] = {'\0'};
     char key_buffer[BUFFER_SIZE] = {'\0'};
@@ -131,19 +136,24 @@ DynValue Json_parse_file(char *filename) {
             if (depth > 0 && levels[depth - 1] == JSON_MAP_STATE) {
                 check(!Dict_set(stack[depth - 1]._dict_, &key_buffer[0], DICT,
                                 stack[depth]),
-                      "DICT set failed at char [%lu]", i);
+                      "DICT set failed at char[%lu]", i);
             } else if (depth > 0 && levels[depth - 1] == JSON_SEQ_STATE) {
                 check(!ValArray_append(stack[depth - 1]._arr_, DICT,
                                        stack[depth]),
-                      "ARR append failed at char [%lu]", i);
+                      "ARR append failed at char[%lu]", i);
             }
             break;
         case '}':
-            if (val_buffer[0] && key_buffer[0]) {
-                check(!Json_set_val(&val_buffer[0], &key_buffer[0],
-                                    levels[depth], stack[depth]),
-                      "Json set_val failed at [%lu]", i);
+            Dict_print(stack[depth]._dict_);
+            str_buffer[cur_length] = '\0';
+            if (key_buffer[0] && str_buffer[0]) {
+                check(!Json_set_val(&str_buffer[0], &key_buffer[0],
+                                    levels[depth], stack[depth], next_is_str),
+                      "Json set_val failed at char[%lu]", i);
+                next_is_str = false;
             }
+            memset(&str_buffer[0], '\0', BUFFER_SIZE * sizeof(char));
+            cur_length = 0;
             stack[depth] = EMPTYVAL;
             levels[depth] = JSON_NO_STATE;
             depth--;
@@ -156,34 +166,38 @@ DynValue Json_parse_file(char *filename) {
             if (depth > 0 && levels[depth - 1] == JSON_MAP_STATE) {
                 check(!Dict_set(stack[depth - 1]._dict_, &key_buffer[0], ARR,
                                 stack[depth]),
-                      "DICT set failed at char [%lu]", i);
+                      "DICT set failed at char[%lu]", i);
             } else if (depth > 0 && levels[depth - 1] == JSON_SEQ_STATE) {
                 check(
                     !ValArray_append(stack[depth - 1]._arr_, ARR, stack[depth]),
-                    "ARR append failed at char [%lu]", i);
+                    "ARR append failed at char[%lu]", i);
             }
             break;
         case ']':
             if (val_buffer[0]) {
                 check(!Json_set_val(&val_buffer[0], &key_buffer[0],
-                                    levels[depth], stack[depth]),
-                      "Json set_val failed at [%lu]", i);
+                                    levels[depth], stack[depth], next_is_str),
+                      "Json set_val failed at char[%lu]", i);
+                next_is_str = false;
             }
             stack[depth] = EMPTYVAL;
             levels[depth] = JSON_NO_STATE;
             depth--;
             break;
         case ',':
-            check(cur_length > 0 && cur_length < BUFFER_SIZE,
-                  "Empty or invalid string!");
+            check(cur_length < BUFFER_SIZE, "invalid string!");
+            if (!cur_length) {
+                break;
+            }
             str_buffer[cur_length] = '\0';
             memset(&val_buffer[0], '\0', BUFFER_SIZE * sizeof(char));
             strcpy(&val_buffer[0], &str_buffer[0]);
             memset(&str_buffer[0], '\0', BUFFER_SIZE * sizeof(char));
             cur_length = 0;
             check(!Json_set_val(&val_buffer[0], &key_buffer[0], levels[depth],
-                                stack[depth]),
-                  "Json set_val failed at [%lu]", i);
+                                stack[depth], next_is_str),
+                  "Json set_val failed at char[%lu]", i);
+            next_is_str = false;
             break;
         case ':':
             check(cur_length > 0 && cur_length < BUFFER_SIZE,
@@ -193,9 +207,12 @@ DynValue Json_parse_file(char *filename) {
             strcpy(&key_buffer[0], &str_buffer[0]);
             memset(&str_buffer[0], '\0', BUFFER_SIZE * sizeof(char));
             cur_length = 0;
+            next_is_str = false;
             break;
         case '"':
             in_str = !in_str;
+            if (!in_str)
+                next_is_str = true;
             break;
         case ' ':
         case '\r':
@@ -203,6 +220,7 @@ DynValue Json_parse_file(char *filename) {
         case '\n':
             break;
         default:
+            // printf("(%lu->%c)", cur_length, text[i]);
             str_buffer[cur_length] = text[i];
             cur_length++;
             break;
