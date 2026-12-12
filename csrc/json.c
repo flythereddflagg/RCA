@@ -81,10 +81,11 @@ DynTypeVal Json_parse_value(char *cstring) {
     return (DynTypeVal){.value = value, .type = type};
 }
 
-error_int Json_set_val(char *val, char *key, JsonState state, DynValue stack_val,
-                 bool is_str) {
+error_int Json_set_val(char *val, char *key, JsonState state,
+                       DynValue stack_val, bool is_str) {
     DynTypeVal type_value =
-        is_str ? (DynTypeVal){.type = STR, .value = dynval(_str_, Lstring_new(val))}
+        is_str ? (DynTypeVal){.type = STR,
+                              .value = dynval(_str_, Lstring_new(val))}
                : Json_parse_value(val);
     if (state == JSON_SEQ_STATE) {
         check(!ValArray_append(stack_val._arr_, type_value.type,

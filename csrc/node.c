@@ -91,7 +91,9 @@ Node Node_delete(Node node) {
 error:
     return NULL;
 }
-error_int Node_add(Node node, NodeGroup group) { return NodeGroup_add(group, node); }
+error_int Node_add(Node node, NodeGroup group) {
+    return NodeGroup_add(group, node);
+}
 Node Node_remove(Node node, NodeGroup group) {
     return NodeGroup_remove(group, node);
 }
@@ -234,7 +236,6 @@ error:
     return NULL;
 }
 
-
 #ifdef __NODE_TEST__
 #include "node.h"
 #include "yaml_parse.h"
@@ -277,4 +278,3 @@ int main() {
     return 0;
 }
 #endif
-

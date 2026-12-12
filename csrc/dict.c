@@ -371,9 +371,6 @@ Dict Dict_delete(Dict dict) {
     return NULL;
 }
 
-
-
-
 #ifdef __DICT_TEST__
 #include "dict.h"
 error_int test_dict() {

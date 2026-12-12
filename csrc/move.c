@@ -18,7 +18,7 @@ Move Move_delete(Move move) {
     return NULL;
 }
 error_int Move_move(Move move, Vector2 direction, double distance, double speed,
-              bool reject_foreground, bool change_direction) {
+                    bool reject_foreground, bool change_direction) {
     check(move, "move is NULL");
     direction = Vector2Normalize(direction);
     direction.y /= 2.0f; // for isometric movement
@@ -45,7 +45,8 @@ error:
     return -1;
 }
 
-error_int Move_foreground_rejection(Move move, Vector2 direction, double distance) {
+error_int Move_foreground_rejection(Move move, Vector2 direction,
+                                    double distance) {
     check((move && move->sprite && move->sprite->parent &&
            move->sprite->parent->scene->groups),
           "NULL encountered when checking foreground rejection");

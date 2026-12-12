@@ -47,8 +47,8 @@ Scene Scene_delete(Scene scene) {
     return NULL;
 }
 
-error_int Scene_place_node(Scene scene, Node node, ValArray groups, ValArray start,
-                     const bool active) {
+error_int Scene_place_node(Scene scene, Node node, ValArray groups,
+                           ValArray start, const bool active) {
     check(scene, "scene is NULL");
     check(node, "node is NULL");
     node->scene = scene;

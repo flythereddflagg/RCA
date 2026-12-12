@@ -158,7 +158,9 @@ error:
     return -1;
 }
 
-error_int CameraRCA_screenshake(Node node, double length, double scale) { return 0; }
+error_int CameraRCA_screenshake(Node node, double length, double scale) {
+    return 0;
+}
 
 Vector2 CameraRCA_add_slack(Vector2 vector, double slack) {
     double movex = vector.x, movey = vector.y;
