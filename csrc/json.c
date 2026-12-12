@@ -144,7 +144,6 @@ DynValue Json_parse_file(char *filename) {
             }
             break;
         case '}':
-            Dict_print(stack[depth]._dict_);
             str_buffer[cur_length] = '\0';
             if (key_buffer[0] && str_buffer[0]) {
                 check(!Json_set_val(&str_buffer[0], &key_buffer[0],
@@ -231,7 +230,7 @@ error:
     return out_obj;
 }
 
-#ifdef __JSON_MAIN__
+#ifdef __JSON_TEST__
 #include "json.h"
 int main() {
     DynValue val = Json_parse_file("assets/actor/larry/face.json");

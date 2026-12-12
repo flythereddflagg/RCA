@@ -12,8 +12,8 @@ LIBS += -lraylib '-Wl,-rpath,$$ORIGIN/lib' # needed to point to .so files
 # LIBS += -l:libraylib.so.6.0.0
 # LIBS += -l:libraylib.so.600
 # LIBS += -l:libraylib.a
-CORE_TESTS = $(shell grep "__.*_MAIN__" ./tests/test_core.c | sed -e "s/#ifdef //g")
-# MAIN_DIRECTIVE = $(shell echo "$(SRC)" | sed -e 'y/abcdefghijklmnopqrstuvwxyz/ABCDEFGHIJKLMNOPQRSTUVWXYZ/' -e 's/.*CSRC\//__/g' -e 's/\.C/_MAIN__/g')
+CORE_TESTS = $(shell grep "__.*_TEST__" ./tests/test_core.c | sed -e "s/#ifdef //g")
+# MAIN_DIRECTIVE = $(shell echo "$(SRC)" | sed -e 'y/abcdefghijklmnopqrstuvwxyz/ABCDEFGHIJKLMNOPQRSTUVWXYZ/' -e 's/.*CSRC\//__/g' -e 's/\.C/_TEST__/g')
 MAIN_DIRECTIVE ?=
 
 ifeq ($(OS),Windows_NT)
@@ -148,7 +148,7 @@ run: build
 
 test:
 	$(CC) $(CFLAGS) ./tests/test_core.c -o $(OUT)  \
-		$(INCLUDES) -DTEST -D__$(MAIN_DIRECTIVE)_MAIN__ -lrca_core $(LIBS) 
+		$(INCLUDES) -DTEST -D__$(MAIN_DIRECTIVE)_TEST__ -lrca_core $(LIBS) 
 	@echo "-- BUILD COMMAND COMPLETE --"
 	./$(OUT)
 

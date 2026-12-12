@@ -227,7 +227,7 @@ error:
     return copy;
 }
 
-#ifdef __VALARRAY_MAIN__
+#ifdef __VALARRAY_TEST__
 int test_arr() {
     int len = 10;
     ValArray arr = ValArray_new();

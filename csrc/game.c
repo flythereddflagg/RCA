@@ -185,3 +185,9 @@ Vector2 Game_get_center(Game game) {
 error:
     return Vector2Zero();
 }
+
+#ifdef __GAME_TEST__
+#include "game.h"
+int main() { return 0; }
+#endif
+

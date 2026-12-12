@@ -101,7 +101,7 @@ error:
     return false;
 } // TODO optimize this
 
-#ifdef __BITMASK_MAIN__
+#ifdef __BITMASK_TEST__
 
 #include <stdio.h>
 

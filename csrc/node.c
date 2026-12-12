@@ -233,3 +233,48 @@ NodeFunc Node_get_setup(char *key) {
 error:
     return NULL;
 }
+
+
+#ifdef __NODE_TEST__
+#include "node.h"
+#include "yaml_parse.h"
+int test_node_from_dict() {
+    DynValue out =
+        YamlParse_process_yaml_file("./assets/scene/test_scene.yaml");
+    Dict scene_init = out._dict_;
+    Dict node_init =
+        ValArray_get_at(Dict_get(scene_init, "nodes", EMPTYVAL)._arr_, 0)
+            ._dict_;
+    Node node = Node_from_dict(NULL, node_init);
+    node = Node_delete(node);
+    Dict_delete(scene_init);
+    return 0;
+}
+int main() {
+    NodeGroup group = NodeGroup_new();
+    NodeGroup group2 = NodeGroup_new();
+
+    Node node = Node_new();
+    debug("deleting node");
+    node = node->delete (node);
+    debug("remaking node");
+    node = Node_new();
+    Node_add_child(node, Node_new());
+
+    Node_add(node, group);
+    NodeGroup_add(group2, node);
+    NodeGroup_add(group, (Node)ObjList_at(node->children, 0));
+    debug("group->length: %lu", group->length);
+    debug("group2->length: %lu", group2->length);
+    debug("killing node");
+    node = Node_kill(node);
+    debug("group->length: %lu", group->length);
+    debug("group2->length: %lu", group2->length);
+    group = NodeGroup_delete(group);
+    group2 = NodeGroup_delete(group2);
+    node->delete (node);
+    test_node_from_dict();
+    return 0;
+}
+#endif
+

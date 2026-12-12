@@ -205,7 +205,7 @@ error:
     return -1;
 }
 
-#ifdef __OBJLIST_MAIN__
+#ifdef __OBJLIST_TEST__
 int main() {
     ObjList list = ObjList_new();
     ObjList_push(list, "cheese");

@@ -158,7 +158,7 @@ error:
     return out_obj;
 }
 
-#ifdef __YAML_PARSE_MAIN__
+#ifdef __YAML_PARSE_TEST__
 
 int test_dict() {
     Dict out =

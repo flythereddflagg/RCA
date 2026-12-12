@@ -253,7 +253,7 @@ error:
     return background_ref;
 }
 
-#ifdef __SCENE_MAIN__
+#ifdef __SCENE_TEST__
 int main() {
     Scene scene = Scene_new(NULL, "./assets/scene/test_scene.yaml", NULL, NULL);
     Scene_setup(scene);

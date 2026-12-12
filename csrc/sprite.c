@@ -65,3 +65,11 @@ bool Sprite_collide_any(Sprite sprite, NodeGroup group) {
 error:
     return false;
 }
+
+
+
+#ifdef __SPRITE_TEST__
+#include "sprite.h"
+int main() { return 0; }
+#endif
+

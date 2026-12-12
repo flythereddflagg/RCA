@@ -107,21 +107,22 @@ def test(tests:list[str]):
         print(f"--- TESTING {main} ---\n")
         RUN_CMD(
             f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS}  {INCLUDES} "\
-            f"-D__{main}_MAIN__"
+            f"-D__{main}_TEST__"
         )
         RUN_CMD(f"./{OUT}")
         print(f"\n--- TEST OF {main} COMPLETE ---")
 
 
 def test_all():
-    with open(TEST_FILE) as f:
-        mains = [
-            line.strip().replace("#ifdef __", "").replace("_MAIN__", "") 
-            for line in f.readlines() 
-            if "MAIN" in line
-        ]
+    mains = []
+    for filname in _pl.Path('.').glob("./csrc/*.c"):
+        with open(filname) as f:
+            mains += [
+                line.strip().replace("#ifdef __", "").replace("_TEST__", "") 
+                for line in f.readlines() 
+                if "TEST" in line
+            ]
     
-    # print(mains)
     test(mains)
 
 def web(): pass

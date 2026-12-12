@@ -52,7 +52,7 @@ bool Lstring_cstring_equal(char *str, char *other) {
     return equal;
 }
 
-#ifdef __LSTRING_MAIN__
+#ifdef __LSTRING_TEST__
 int main() {
     Lstring str = Lstring_new("Its a string!");
     Lstring str2 = Lstring_new("Its a string?");

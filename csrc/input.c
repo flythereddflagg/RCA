@@ -78,7 +78,7 @@ error:
     return input;
 }
 
-#ifdef __INPUT_MAIN__
+#ifdef __INPUT_TEST__
 
 // NOTE: Gamepad name ID depends on drivers and OS
 #define XBOX_ALIAS_1 "xbox"
