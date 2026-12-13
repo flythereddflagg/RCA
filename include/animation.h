@@ -5,10 +5,10 @@
 #include "dbg.h"
 #include "dict.h"
 #include "lstring.h"
+#include "node.h"
 #include "objlist.h"
 #include "raylib.h"
 #include <stdbool.h>
-#include "node.h"
 
 typedef struct FrameData *Frame;
 typedef struct ReelData *Reel;
@@ -35,6 +35,7 @@ struct ReelData {
 
 struct AnimationData {
     Lstring state;
+    Lstring default_state;
     size_t last_set_frame_time;
     bool active;
     ObjList frame_counter;
@@ -42,7 +43,7 @@ struct AnimationData {
     size_t frame_time;
     Lstring path_prefix;
     ObjList sequence;
-    Dict Animation;
+    Dict animation;
 };
 
 error_int Animation_setup(Node node);
@@ -52,8 +53,6 @@ error_int Animation_load(Node node);
 error_int Animation_set_state(Node node, Lstring state, Vector2 direction);
 error_int Animation_set_reel(Node node);
 error_int Animation_set_frame(Node node);
-error_int Animation_advance(Node node, end); // may not be needed
-
-
+error_int Animation_advance(Node node, void *end); // may not be needed
 
 #endif
