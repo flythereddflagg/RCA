@@ -48,5 +48,12 @@ struct AnimationData {
 error_int Animation_setup(Node node);
 error_int Animation_update(Node node);
 Node Animation_delete(Node node);
+error_int Animation_load(Node node);
+error_int Animation_set_state(Node node, Lstring state, Vector2 direction);
+error_int Animation_set_reel(Node node);
+error_int Animation_set_frame(Node node);
+error_int Animation_advance(Node node, end); // may not be needed
+
+
 
 #endif
