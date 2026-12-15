@@ -1,10 +1,8 @@
 #include "animation.h"
 
-#define NAME_LEN 512
-
 error_int Animation_setup(Node node) {
     check(node, "Node is NULL");
-    check(Lstring_equal(node->type, to_Lstring("Animation")),
+    check(Lstring_equal(node->type, to_Lstring("Animation3")),
           "Node->type is '" LSTRING_FMT "', not Animation",
           Lstring_format(node->type));
     node->update = Animation_update;
@@ -37,6 +35,9 @@ Node Animation_delete(Node node) {
     if (animation->animation) {
         animation->animation = Dict_delete(animation->animation);
     }
+    if (animation->frame_counter){
+        animation->frame_counter = ObjList_delete(animation->frame_counter);
+    }
     if (node->attr) {
         free(node->attr);
         node->attr = NULL;
@@ -54,6 +55,13 @@ error_int Animation_load(Node node) {
     char *path = &filename_buffer[0];
     sprintf(path, "%s%s", path_prefix.cstring, filename.cstring);
     Dict json_data = Json_parse_file(path)._dict_;
+    Dict meta = Dict_get(json_data, "meta", EMPTYVAL)._dict_;
+    Dict frames = Dict_get(json_data, "frames", EMPTYVAL)._dict_;
+    Lstring meta_image_filename = Dict_get(meta, "image", EMPTYVAL)._str_;
+    sprintf(path, "%s%s", path_prefix.cstring, meta_image_filename.cstring);
+    Image master_image = LoadImage(path);
+    // animation3.py:63 continue here
+    UnloadImage(master_image);
     json_data = Dict_delete(json_data);
     return 0;
 error:
@@ -69,10 +77,14 @@ error_int Animation_advance(Node node, void *end); // may not be needed
 #ifdef __ANIMATION_TEST__
 int main() {
     Node node = Node_new();
-    node->type = to_Lstring("Animation");
-    node->init = ValArray_get_at(Dict_get(YamlParse_process_yaml_file("assets/actor/player.yaml")._dict_, "children", EMPTYVAL)._arr_, 0)._dict_;
+    node->type = to_Lstring("Animation3");
+    Dict yaml =
+        YamlParse_process_yaml_file("assets/actor/fey_frog2.yaml")._dict_;
+    node->init =
+        ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);
     node = node->delete (node);
+    yaml = Dict_delete(yaml);
     return 0;
 }
 #endif

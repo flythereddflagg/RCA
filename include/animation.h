@@ -11,6 +11,8 @@
 #include "raylib.h"
 #include <stdbool.h>
 
+#define NAME_LEN 512
+
 typedef struct FrameData *Frame;
 typedef struct ReelData *Reel;
 typedef struct AnimationData *Animation;
