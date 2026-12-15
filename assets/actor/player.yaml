@@ -10,6 +10,8 @@ children:
     type: Animation
     path_prefix: ./assets/actor/larry/
     default_state: stand
+    datafile: larry_emote.json
+
     animation:
       stand:
         datafile: larry_emote.json

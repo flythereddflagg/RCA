@@ -4,6 +4,7 @@
 #include "bitmask.h"
 #include "dbg.h"
 #include "dict.h"
+#include "json.h"
 #include "lstring.h"
 #include "node.h"
 #include "objlist.h"
@@ -42,7 +43,7 @@ struct AnimationData {
     size_t frame_index;
     size_t frame_time;
     Lstring path_prefix;
-    ObjList sequence;
+    ValArray sequence;
     Dict animation;
 };
 
