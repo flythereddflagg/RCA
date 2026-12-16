@@ -12,6 +12,7 @@
 #include <stdbool.h>
 
 #define NAME_LEN 512
+#define PAIR 2
 
 typedef struct FrameData *Frame;
 typedef struct ReelData *Reel;
@@ -31,7 +32,7 @@ struct FrameData {
 
 struct ReelData {
     Lstring name;
-    ObjList frames; // Frame
+    int frames[PAIR]; // {from, to}
     Dict meta;
     bool repeat;
 };
@@ -47,6 +48,7 @@ struct AnimationData {
     Lstring path_prefix;
     ValArray sequence;
     Dict animation;
+    ValArray all_frames;
 };
 
 error_int Animation_setup(Node node);

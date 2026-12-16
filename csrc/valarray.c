@@ -181,7 +181,10 @@ void ValArray_print(ValArray arr) {
         }
         printf(", ");
     }
-    printf("\b\b]");
+    if (arr->length)
+        printf("\b\b]");
+    else
+        printf("]");
 error:
     return;
 }

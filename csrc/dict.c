@@ -179,10 +179,11 @@ error:
 void Dict_print(Dict dict) {
     check(dict, "NULL dict supplied");
     printf("{");
-
+    bool zero = true;
     for (int i = 0; i < DICTSIZE; i++) {
         if (!dict->keys[i].cstring || !dict->keys[i].cstring[0])
             continue;
+        zero = false;
         printf("\"%s\" : ", dict->keys[i].cstring);
         switch (dict->types[i]) {
         case NONE:
@@ -215,7 +216,10 @@ void Dict_print(Dict dict) {
         }
         printf(", ");
     }
-    printf("\b\b}");
+    if (zero)
+        printf("}");
+    else
+        printf("\b\b}");
 error:
     return;
 }
