@@ -46,8 +46,6 @@ Node Animation_delete(Node node) {
         for (int i = 0; i < DICTSIZE; i++) {
             reel = (Reel)animation->animation->vals[i]._obj_;
             if (reel) {
-                printf("found a reel to delete: %s\n",
-                       animation->animation->keys[i].cstring);
                 free(reel);
             }
             animation->animation->keys[i] =
@@ -73,18 +71,20 @@ error:
 }
 
 error_int Animation_load(Node node) {
+    Dict json_data = NULL;
+    Image master_image = (Image){.data=NULL};
     check(node, "Node is NULL");
     Lstring filename = Dict_get(node->init, "datafile", EMPTYVAL)._str_;
     Lstring path_prefix = Dict_get(node->init, "path_prefix", EMPTYVAL)._str_;
     char filename_buffer[NAME_LEN] = {'\0'};
     char *path = &filename_buffer[0];
     sprintf(path, "%s%s", path_prefix.cstring, filename.cstring);
-    Dict json_data = Json_parse_file(path)._dict_;
+    json_data = Json_parse_file(path)._dict_;
     Dict meta = Dict_get(json_data, "meta", EMPTYVAL)._dict_;
     Dict frames = Dict_get(json_data, "frames", EMPTYVAL)._dict_;
     Lstring meta_image_filename = Dict_get(meta, "image", EMPTYVAL)._str_;
     sprintf(path, "%s%s", path_prefix.cstring, meta_image_filename.cstring);
-    Image master_image = LoadImage(path);
+    master_image = LoadImage(path);
     ValArray frame_tags = Dict_get(meta, "frameTags", EMPTYVAL)._arr_;
     Dict frame_tag = NULL;
     Lstring state = LSTRING_NULL;
@@ -94,6 +94,8 @@ error_int Animation_load(Node node) {
     for (int i = 0; i < frame_tags->length; i++) {
         frame_tag = ValArray_get_at(frame_tags, i)._dict_;
         state = Dict_get(frame_tag, "name", EMPTYVAL)._str_;
+        check(!Dict_key_in(animation->animation, state.cstring),
+              "Duplicate key '%s'", state.cstring);
         repeat = Lstring_equal(
             Dict_get(frame_tag, "repeat", dynval(_str_, to_Lstring("1")))._str_,
             to_Lstring("1"));
@@ -109,11 +111,17 @@ error_int Animation_load(Node node) {
             .repeat = repeat};
         Dict_set(animation->animation, state.cstring, OBJ, dynval(_obj_, reel));
     }
+    Dict_print(animation->animation);
+    printf("\n\n");
 
     UnloadImage(master_image);
     json_data = Dict_delete(json_data);
     return 0;
 error:
+    if (master_image.data)
+        UnloadImage(master_image);
+    if (json_data)
+        json_data = Dict_delete(json_data);
     return -1;
 }
 error_int Animation_update(Node node) { return 0; }
@@ -129,6 +137,16 @@ int main() {
     node->type = to_Lstring("Animation3");
     Dict yaml =
         YamlParse_process_yaml_file("assets/actor/fey_frog2.yaml")._dict_;
+    node->init =
+        ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
+    Animation_setup(node);
+    yaml = Dict_delete(yaml);
+    node = node->delete (node);
+
+    node = Node_new();
+    node->type = to_Lstring("Animation3");
+    yaml =
+        YamlParse_process_yaml_file("assets/actor/meatball.yaml")._dict_;
     node->init =
         ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);

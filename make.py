@@ -93,8 +93,29 @@ def get_deps(): pass
 def help():
     print(f"No command selected. Must be one of:\n{COMMAND_TXT}")
 
-def mem_all(): pass
-def mem_check(): pass
+def mem_all():
+    mains = []
+    for filname in _pl.Path('.').glob("./csrc/*.c"):
+        with open(filname) as f:
+            mains += [
+                line.strip().replace("#ifdef __", "").replace("_TEST__", "") 
+                for line in f.readlines() 
+                if "TEST" in line
+            ]
+    
+    mem_check(mains)
+
+def mem_check(tests:list[str]):
+    for main in tests:
+        main = main.upper() if "MAIN" not in main.upper() else ""
+        if not main: continue
+        print(f"--- MEM TESTING {main} ---\n")
+        RUN_CMD(
+            f"{CC} {CFLAGS} {SRC} -o {OUT} {LIBS}  {INCLUDES} "\
+            f"-D__{main}_TEST__"
+        )
+        RUN_CMD(f"valgrind --leak-check=full ./{OUT}")
+        print(f"\n--- MEM TEST OF {main} COMPLETE ---")
 
 def run():
     build()
