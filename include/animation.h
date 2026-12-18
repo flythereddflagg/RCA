@@ -22,11 +22,6 @@ struct FrameData {
     Lstring name;
     Texture2D image;
     BitMask mask;
-    Dict frame;
-    bool rotated;
-    bool trimmed;
-    Dict spriteSourceSize;
-    Dict sourceSize;
     size_t duration;
 };
 

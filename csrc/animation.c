@@ -111,8 +111,17 @@ error_int Animation_load(Node node) {
             .repeat = repeat};
         Dict_set(animation->animation, state.cstring, OBJ, dynval(_obj_, reel));
     }
-    Dict_print(animation->animation);
-    printf("\n\n");
+    Frame current_frame = NULL;
+    for (int i = 0; i < DICTSIZE; i++){
+        current_frame = (Frame)malloc(sizeof(struct FrameData));
+        *current_frame = (struct FrameData){
+            .name = ;
+            .image = ;
+            .mask = ;
+            .duration = ;
+        };
+    }
+
 
     UnloadImage(master_image);
     json_data = Dict_delete(json_data);
