@@ -23,7 +23,7 @@ error_int Animation_setup(Node node) {
             ._str_;
     animation->sequence = Dict_get(node->init, "sequence", EMPTYVAL)._arr_;
     animation->animation = Dict_new();
-    animation->all_frames = ValArray_new();
+    animation->all_frames = Dict_new();
     check(!Animation_load(node), "Animation Load Failure.");
     return 0;
 error:
@@ -34,13 +34,16 @@ Node Animation_delete(Node node) {
     check(node, "node is NULL");
     Animation animation = (Animation)node->attr;
     if (animation->all_frames) {
-        int len = animation->all_frames->length;
-        for (int i = 0; i < len; i++) {
-            ValArray_remove(animation->all_frames, -1);
+        Frame current_frame = NULL;
+        for (int i = 0; i < DICTSIZE; i++) {
+            current_frame = (Frame)animation->all_frames->vals[i]._obj_;
+            if (current_frame) {
+                UnloadTexture(current_frame->image);
+                free(current_frame);
+            }
         }
-        animation->all_frames = ValArray_delete(animation->all_frames);
+        animation->all_frames = Dict_delete(animation->all_frames);
     }
-    Dict_print(animation->animation);
     if (animation->animation) {
         Reel reel = NULL;
         for (int i = 0; i < DICTSIZE; i++) {
@@ -48,13 +51,7 @@ Node Animation_delete(Node node) {
             if (reel) {
                 free(reel);
             }
-            animation->animation->keys[i] =
-                Lstring_delete(animation->animation->keys[i]);
-            animation->animation->vals[i] = EMPTYVAL;
-            animation->animation->types[i] = NONE;
-            animation->animation->next[i] = NO_NEXT;
         }
-        Dict_print(animation->animation);
         animation->animation = Dict_delete(animation->animation);
     }
     if (animation->frame_counter) {
@@ -72,7 +69,7 @@ error:
 
 error_int Animation_load(Node node) {
     Dict json_data = NULL;
-    Image master_image = (Image){.data=NULL};
+    Image master_image = (Image){.data = NULL};
     check(node, "Node is NULL");
     Lstring filename = Dict_get(node->init, "datafile", EMPTYVAL)._str_;
     Lstring path_prefix = Dict_get(node->init, "path_prefix", EMPTYVAL)._str_;
@@ -112,16 +109,47 @@ error_int Animation_load(Node node) {
         Dict_set(animation->animation, state.cstring, OBJ, dynval(_obj_, reel));
     }
     Frame current_frame = NULL;
-    for (int i = 0; i < DICTSIZE; i++){
+    Rectangle sub_rect;
+    Image sub_image;
+    for (int i = 0; i < DICTSIZE; i++) {
+        if (!frames->keys[i].cstring) {
+            continue;
+        }
         current_frame = (Frame)malloc(sizeof(struct FrameData));
-        *current_frame = (struct FrameData){
-            .name = ;
-            .image = ;
-            .mask = ;
-            .duration = ;
-        };
-    }
+        sub_rect = (Rectangle){
+            .x = (float)Dict_get(
+                     Dict_get(frames->vals[i]._dict_, "frame", EMPTYVAL)._dict_,
+                     "x", EMPTYVAL)
+                     ._int_,
+            .y = (float)Dict_get(
+                     Dict_get(frames->vals[i]._dict_, "frame", EMPTYVAL)._dict_,
+                     "y", EMPTYVAL)
+                     ._int_,
+            .width =
+                (float)Dict_get(
+                    Dict_get(frames->vals[i]._dict_, "frame", EMPTYVAL)._dict_,
+                    "w", EMPTYVAL)
+                    ._int_,
+            .height =
+                (float)Dict_get(
+                    Dict_get(frames->vals[i]._dict_, "frame", EMPTYVAL)._dict_,
+                    "h", EMPTYVAL)
+                    ._int_
 
+        };
+        sub_image = ImageFromImage(master_image, sub_rect);
+        *current_frame = (struct FrameData){
+            .name = frames->keys[i],
+            .image =
+                LoadTextureFromImage(sub_image),
+            .mask = NULL,
+            .duration =
+                Dict_get(frames->vals[i]._dict_, "duration", EMPTYVAL)._int_};
+        
+        Dict_set(animation->all_frames, current_frame->name.cstring, OBJ,
+                 dynval(_obj_, current_frame));
+        UnloadImage(sub_image);
+    }
 
     UnloadImage(master_image);
     json_data = Dict_delete(json_data);
@@ -142,6 +170,7 @@ error_int Animation_advance(Node node, void *end); // may not be needed
 
 #ifdef __ANIMATION_TEST__
 int main() {
+    InitWindow(240, 240, "Test Animation");
     Node node = Node_new();
     node->type = to_Lstring("Animation3");
     Dict yaml =
@@ -154,13 +183,13 @@ int main() {
 
     node = Node_new();
     node->type = to_Lstring("Animation3");
-    yaml =
-        YamlParse_process_yaml_file("assets/actor/meatball.yaml")._dict_;
+    yaml = YamlParse_process_yaml_file("assets/actor/meatball.yaml")._dict_;
     node->init =
         ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);
     node = node->delete (node);
     yaml = Dict_delete(yaml);
+    CloseWindow();
     return 0;
 }
 #endif

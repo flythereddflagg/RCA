@@ -43,7 +43,7 @@ struct AnimationData {
     Lstring path_prefix;
     ValArray sequence;
     Dict animation;
-    ValArray all_frames;
+    Dict all_frames;
 };
 
 error_int Animation_setup(Node node);
