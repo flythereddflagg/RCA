@@ -9,7 +9,7 @@ int Dict_hash(const Lstring key) {
     for (i = 0; i < key.length; i++) {
         hash = hash ^ key.cstring[i];
     }
-    return (int)hash % DICTSIZE;
+    return (int)hash;
 error:
     return -1;
 }
@@ -19,7 +19,7 @@ int Dict_get_index(const Dict dict, const Lstring key) {
     check(dict, "invalid dict supplied");
     check(key.cstring && key.cstring[0], "invalid key '%s' supplied",
           key.cstring);
-    int hash_i = Dict_hash(key), index = 0, i = 0;
+    int hash_i = Dict_hash(key) % dict->size, index = 0, i = 0;
     // debug("%d", hash_i);
 
     // if the key at that index is not empty follow the linked list to the end
@@ -34,23 +34,72 @@ int Dict_get_index(const Dict dict, const Lstring key) {
     // so we increment by 1 until we either find an empty slot or the given key
     index = hash_i;
 
-    for (i = 0; i < DICTSIZE; i++) {
+    for (i = 0; i < dict->size; i++) {
         if (Lstring_equal(key, dict->keys[hash_i]) ||
             !dict->keys[index].cstring)
             break;
         index++;
         // wrap around
-        if (index >= DICTSIZE)
-            index = index % DICTSIZE;
+        if (index >= dict->size)
+            index = index % dict->size;
     }
-    check(i < DICTSIZE, "Dict is full");
+    // check(i < dict->size, "Dict is full");
+    if (i >= dict->size) {
+        check(!Dict_expand(dict), "Dict expansion failed");
+        return Dict_get_index(dict, key);
+    }
     // then if we needed to find another slot, we link to it in the previous one
     if (hash_i != index)
         dict->next[hash_i] = index;
 
-    check(index >= 0 && index < DICTSIZE, "invalid index '%d' detected", index);
+    check(index >= 0 && index < dict->size, "invalid index '%d' detected",
+          index);
 
     return index;
+error:
+    return -1;
+}
+
+error_int Dict_expand(Dict dict) {
+    check(dict, "dict is NULL");
+    debug("attempting DICT expansion from %lu to %lu", dict->size,
+          dict->size * 2);
+    Lstring *keys = dict->keys;
+    DynType *types = dict->types;
+    DynValue *vals = dict->vals;
+    size_t *next = dict->next;
+    size_t size = dict->size;
+
+    dict->size *= 2;
+    dict->keys = (Lstring *)malloc(sizeof(Lstring) * dict->size);
+    check_mem(dict->keys);
+    dict->types = (DynType *)malloc(sizeof(DynType) * dict->size);
+    check_mem(dict->types);
+    dict->vals = (DynValue *)malloc(sizeof(DynValue) * dict->size);
+    check_mem(dict->vals);
+    dict->next = (size_t *)malloc(sizeof(size_t) * dict->size);
+    check_mem(dict->next);
+
+    for (size_t i = 0; i < dict->size; i++) {
+        dict->keys[i] = LSTRING_NULL;
+        dict->types[i] = NONE;
+        dict->vals[i] = EMPTYVAL;
+        dict->next[i] = NO_NEXT;
+    }
+    for (size_t i = 0; i < size; i++) {
+        if (!keys[i].cstring) {
+            continue;
+        }
+        check(!Dict_set(dict, keys[i].cstring, types[i], vals[i]),
+              "expansion set error for '%s'", keys[i].cstring);
+        keys[i] = Lstring_delete(keys[i]);
+    }
+    free(keys);
+    free(types);
+    free(vals);
+    free(next);
+
+    return 0;
 error:
     return -1;
 }
@@ -60,7 +109,7 @@ error_int Dict_set(Dict dict, char *cstring, DynType type, DynValue val) {
     check(cstring && cstring[0], "invalid key supplied: '%s'", cstring);
     Lstring key = Lstring_new(cstring);
     int index = Dict_get_index(dict, key);
-    check(index >= 0 && index < DICTSIZE, "Index error '%d'", index);
+    check(index >= 0 && index < dict->size, "Index error '%d'", index);
 
     dict->keys[index] = Lstring_delete(dict->keys[index]);
     // if a substruct exists, delete it
@@ -83,7 +132,7 @@ error_int Dict_delkey(Dict dict, char *cstring) {
     check(dict, "invalid dict supplied");
     check(cstring && cstring[0], "invalid key '%s' supplied", cstring);
     Lstring key = to_Lstring(cstring);
-    int prev = Dict_hash(key), index = prev;
+    int prev = Dict_hash(key) % dict->size, index = prev;
     // if keys do not match follow the linked list and error if we reach the end
     while (!dict->keys[index].cstring ||
            Lstring_equal(key, dict->keys[index])) {
@@ -121,7 +170,7 @@ bool Dict_key_in(Dict dict, char *key) {
     Lstring key_in = Lstring_new(key);
     check(dict, "dict is NULL");
     check(key, "key is NULL");
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         if (Lstring_equal(key_in, dict->keys[i])) {
             key_in = Lstring_delete(key_in);
             return true;
@@ -140,7 +189,7 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         if (!new_vals->keys[i].cstring) {
             continue;
         }
@@ -149,7 +198,7 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
               "dict update failed on key '%s'", new_vals->keys[i].cstring);
         Lstring_delete(new_vals->keys[i]);
     }
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         new_vals->keys[i] = dict->keys[i];
         new_vals->types[i] = dict->types[i];
         new_vals->vals[i] = dict->vals[i];
@@ -165,7 +214,7 @@ error_int Dict_clear(Dict dict) {
      * clears dict of values so ownership is relinquished. USE WITH CAUTION
      */
     check(dict, "dict is null");
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         dict->keys[i] = LSTRING_NULL;
         dict->types[i] = NONE;
         dict->vals[i] = EMPTYVAL;
@@ -180,7 +229,7 @@ void Dict_print(Dict dict) {
     check(dict, "NULL dict supplied");
     printf("{");
     bool zero = true;
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         if (!dict->keys[i].cstring || !dict->keys[i].cstring[0])
             continue;
         zero = false;
@@ -230,7 +279,7 @@ void Dict_debug_print(Dict dict) {
     printf("\n[ind]        key |  type                  val | next\n");
     printf("----------------------------------------------------\n");
 
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         if (!dict->keys[i].cstring || !dict->keys[i].cstring[0])
             continue;
         printf("[%3d] %10s | ", i, dict->keys[i].cstring);
@@ -274,7 +323,7 @@ void Dict_debug_print(Dict dict) {
         if (dict->next[i] == NO_NEXT)
             printf(" | null\n");
         else
-            printf(" | %d\n", dict->next[i]);
+            printf(" | %lu\n", dict->next[i]);
     }
     printf("\n}");
 error:
@@ -284,16 +333,17 @@ error:
 Dict Dict_new() {
     Dict dict = (Dict)malloc(sizeof(struct DictData));
     check_mem(dict);
-    dict->keys = (Lstring *)malloc(sizeof(Lstring) * DICTSIZE);
+    dict->size = INITAL_DICT_SIZE;
+    dict->keys = (Lstring *)malloc(sizeof(Lstring) * dict->size);
     check_mem(dict->keys);
-    dict->types = (DynType *)malloc(sizeof(DynType) * DICTSIZE);
+    dict->types = (DynType *)malloc(sizeof(DynType) * dict->size);
     check_mem(dict->types);
-    dict->vals = (DynValue *)malloc(sizeof(DynValue) * DICTSIZE);
+    dict->vals = (DynValue *)malloc(sizeof(DynValue) * dict->size);
     check_mem(dict->vals);
-    dict->next = (int *)malloc(sizeof(int) * DICTSIZE);
+    dict->next = (size_t *)malloc(sizeof(size_t) * dict->size);
     check_mem(dict->next);
 
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         dict->keys[i] = LSTRING_NULL;
         dict->types[i] = NONE;
         dict->vals[i] = EMPTYVAL;
@@ -311,7 +361,7 @@ Dict Dict_copy(Dict dict) {
     check(copy, "Dict copy failed.");
     char *key;
     DynValue val;
-    for (int i = 0; i < DICTSIZE; i++) {
+    for (int i = 0; i < dict->size; i++) {
         if (!dict->keys[i].cstring || !dict->keys[i].cstring[0])
             continue;
         key = dict->keys[i].cstring;
@@ -353,7 +403,7 @@ error:
 
 Dict Dict_delete(Dict dict) {
     if (dict) {
-        for (int i = 0; i < DICTSIZE; i++) {
+        for (int i = 0; i < dict->size; i++) {
             dict->keys[i] = Lstring_delete(dict->keys[i]);
             if (dict->types[i] == DICT)
                 dict->vals[i]._dict_ = Dict_delete(dict->vals[i]._dict_);

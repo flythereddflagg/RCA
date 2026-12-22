@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #define DICTSIZE 256
+#define INITAL_DICT_SIZE 2
 #define HASHPRIME 31
 #define NO_NEXT -1
 #define dynval(T, V)                                                           \
@@ -31,10 +32,11 @@ union DynValueData {
     // NULL none;
 };
 struct DictData {
+    size_t size;
     Lstring *keys;
     DynType *types;
     DynValue *vals;
-    int *next;
+    size_t *next;
 };
 void Dict_print(Dict dict);
 Dict Dict_delete(Dict dict);
@@ -51,6 +53,7 @@ void Dict_debug_print(Dict dict);
 Dict Dict_new();
 Dict Dict_copy(Dict dict);
 Dict Dict_delete(Dict dict);
+error_int Dict_expand(Dict dict);
 int test_dict();
 
 struct ValArrayData {
