@@ -35,7 +35,8 @@ Node Animation_delete(Node node) {
     Animation animation = (Animation)node->attr;
     if (animation->all_frames) {
         Frame current_frame = NULL;
-        for (int i = 0; i < DICTSIZE; i++) {
+        size_t all_frames_size = animation->all_frames->size;
+        for (int i = 0; i < all_frames_size; i++) {
             current_frame = (Frame)animation->all_frames->vals[i]._obj_;
             if (current_frame) {
                 UnloadTexture(current_frame->image);
@@ -46,7 +47,8 @@ Node Animation_delete(Node node) {
     }
     if (animation->animation) {
         Reel reel = NULL;
-        for (int i = 0; i < DICTSIZE; i++) {
+        size_t animation_size = animation->animation->size;
+        for (int i = 0; i < animation_size; i++) {
             reel = (Reel)animation->animation->vals[i]._obj_;
             if (reel) {
                 free(reel);
@@ -111,7 +113,8 @@ error_int Animation_load(Node node) {
     Frame current_frame = NULL;
     Rectangle sub_rect;
     Image sub_image;
-    for (int i = 0; i < DICTSIZE; i++) {
+    size_t frames_size = frames->size;
+    for (int i = 0; i < frames_size; i++) {
         if (!frames->keys[i].cstring) {
             continue;
         }

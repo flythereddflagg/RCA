@@ -5,7 +5,6 @@
 #include "valarray.h"
 #include <stdlib.h>
 #include <string.h>
-#define DICTSIZE 256
 #define INITAL_DICT_SIZE 2
 #define HASHPRIME 31
 #define NO_NEXT -1

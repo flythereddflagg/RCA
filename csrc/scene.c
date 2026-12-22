@@ -32,7 +32,8 @@ Scene Scene_delete(Scene scene) {
         scene->all_nodes = NodeGroup_delete(scene->all_nodes);
         if (scene->groups) {
             NodeGroup current = NULL;
-            for (int i = 0; i < DICTSIZE; i++) {
+            size_t scene_groups_size = scene->groups->size;
+            for (int i = 0; i < scene_groups_size; i++) {
                 current = (NodeGroup)scene->groups->vals[i]._obj_;
                 if (!current)
                     continue;
