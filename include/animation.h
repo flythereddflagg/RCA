@@ -35,11 +35,11 @@ struct ReelData {
 struct AnimationData {
     Lstring state;
     Lstring default_state;
-    size_t last_set_frame_time;
+    double last_set_frame_time;
     bool active;
     ObjList frame_counter;
     size_t frame_index;
-    size_t frame_time;
+    double frame_time;
     Lstring path_prefix;
     ValArray sequence;
     Dict animation;

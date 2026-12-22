@@ -17,7 +17,7 @@ error_int Animation_setup(Node node) {
     animation->active = false;
     animation->frame_counter = ObjList_new();
     animation->frame_index = 0;
-    animation->frame_time = 1;
+    animation->frame_time = 0;
     animation->path_prefix =
         Dict_get(node->init, "path_prefix", dynval(_str_, to_Lstring("./")))
             ._str_;
@@ -140,12 +140,11 @@ error_int Animation_load(Node node) {
         sub_image = ImageFromImage(master_image, sub_rect);
         *current_frame = (struct FrameData){
             .name = frames->keys[i],
-            .image =
-                LoadTextureFromImage(sub_image),
+            .image = LoadTextureFromImage(sub_image),
             .mask = NULL,
             .duration =
                 Dict_get(frames->vals[i]._dict_, "duration", EMPTYVAL)._int_};
-        
+
         Dict_set(animation->all_frames, current_frame->name.cstring, OBJ,
                  dynval(_obj_, current_frame));
         UnloadImage(sub_image);
@@ -161,12 +160,29 @@ error:
         json_data = Dict_delete(json_data);
     return -1;
 }
-error_int Animation_update(Node node) { return 0; }
+error_int Animation_update(Node node) {
+    check(node, "node is NULL");
+    Animation animation = (Animation)node->attr;
 
-error_int Animation_set_state(Node node, Lstring state, Vector2 direction);
-error_int Animation_set_reel(Node node);
-error_int Animation_set_frame(Node node);
-error_int Animation_advance(Node node, void *end); // may not be needed
+    // if not enough time has passed just return
+    if ((GetTime() - animation->last_set_frame_time) < animation->frame_time) {
+        return 0;
+    }
+    // otherwise, update the frame
+    // animation->frame_index = 1;
+    return 0;
+error:
+    return -1;
+}
+
+error_int Animation_set_state(Node node, Lstring state, Vector2 direction) {
+    return 0;
+}
+error_int Animation_set_reel(Node node) { return 0; }
+error_int Animation_set_frame(Node node) { return 0; }
+error_int Animation_advance(Node node, void *end) {
+    return 0;
+} // may not be needed
 
 #ifdef __ANIMATION_TEST__
 int main() {
@@ -187,6 +203,7 @@ int main() {
     node->init =
         ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);
+    Dict_print(((Animation)node->attr)->animation);
     node = node->delete (node);
     yaml = Dict_delete(yaml);
     CloseWindow();
