@@ -189,20 +189,21 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
-    for (int i = 0; i < dict->size; i++) {
+    for (int i = 0; i < new_vals->size; i++) {
         if (!new_vals->keys[i].cstring) {
             continue;
         }
         check(!Dict_set(dict, new_vals->keys[i].cstring, new_vals->types[i],
                         new_vals->vals[i]),
               "dict update failed on key '%s'", new_vals->keys[i].cstring);
-        Lstring_delete(new_vals->keys[i]);
     }
     for (int i = 0; i < dict->size; i++) {
-        new_vals->keys[i] = dict->keys[i];
-        new_vals->types[i] = dict->types[i];
-        new_vals->vals[i] = dict->vals[i];
-        new_vals->next[i] = dict->next[i];
+        if (!dict->keys[i].cstring) {
+            continue;
+        }
+        check(!Dict_set(new_vals, dict->keys[i].cstring, dict->types[i],
+                        dict->vals[i]),
+              "dict update failed on key '%s'", dict->keys[i].cstring);
     }
     return 0;
 error:
