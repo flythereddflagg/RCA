@@ -128,6 +128,24 @@ error:
     return -1;
 }
 
+error_int Dict_blind_set(Dict dict, char *cstring, DynType type, DynValue val) {
+    /* like Dict_set but it does not delete substructs */
+    check(dict, "invalid dict supplied");
+    check(cstring && cstring[0], "invalid key supplied: '%s'", cstring);
+    Lstring key = Lstring_new(cstring);
+    int index = Dict_get_index(dict, key);
+    check(index >= 0 && index < dict->size, "Index error '%d'", index);
+
+    dict->keys[index] = Lstring_delete(dict->keys[index]);
+    // overwrite substructs and values indiscriminantly
+    dict->keys[index] = key;
+    dict->types[index] = type;
+    dict->vals[index] = val;
+    return 0;
+error:
+    return -1;
+}
+
 error_int Dict_delkey(Dict dict, char *cstring) {
     check(dict, "invalid dict supplied");
     check(cstring && cstring[0], "invalid key '%s' supplied", cstring);
@@ -201,7 +219,8 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
         if (!dict->keys[i].cstring) {
             continue;
         }
-        check(!Dict_set(new_vals, dict->keys[i].cstring, dict->types[i],
+        // use blind set to avoid double free issues
+        check(!Dict_blind_set(new_vals, dict->keys[i].cstring, dict->types[i],
                         dict->vals[i]),
               "dict update failed on key '%s'", dict->keys[i].cstring);
     }
@@ -412,6 +431,7 @@ Dict Dict_delete(Dict dict) {
                 dict->vals[i]._arr_ = ValArray_delete(dict->vals[i]._arr_);
             else if (dict->types[i] == STR)
                 dict->vals[i]._str_ = Lstring_delete(dict->vals[i]._str_);
+
         }
         if (dict->keys)
             free(dict->keys);
