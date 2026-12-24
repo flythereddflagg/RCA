@@ -1,5 +1,3 @@
-
-
 #include "dict.h"
 
 int Dict_hash(const Lstring key) {
