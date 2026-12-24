@@ -60,8 +60,8 @@ error:
 
 error_int Dict_expand(Dict dict) {
     check(dict, "dict is NULL");
-    debug("attempting DICT expansion from %lu to %lu", dict->size,
-          dict->size * 2);
+    // debug("attempting DICT expansion from %lu to %lu", dict->size,
+    //       dict->size * 2);
     Lstring *keys = dict->keys;
     DynType *types = dict->types;
     DynValue *vals = dict->vals;
@@ -219,7 +219,7 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
         }
         // use blind set to avoid double free issues
         check(!Dict_blind_set(new_vals, dict->keys[i].cstring, dict->types[i],
-                        dict->vals[i]),
+                              dict->vals[i]),
               "dict update failed on key '%s'", dict->keys[i].cstring);
     }
     return 0;
@@ -429,7 +429,6 @@ Dict Dict_delete(Dict dict) {
                 dict->vals[i]._arr_ = ValArray_delete(dict->vals[i]._arr_);
             else if (dict->types[i] == STR)
                 dict->vals[i]._str_ = Lstring_delete(dict->vals[i]._str_);
-
         }
         if (dict->keys)
             free(dict->keys);

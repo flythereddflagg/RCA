@@ -142,13 +142,12 @@ error_int Animation_load(Node node) {
         };
         sub_image = ImageFromImage(master_image, sub_rect);
         *current_frame = (struct FrameData){
-            .name = frames->keys[i],
             .image = LoadTextureFromImage(sub_image),
             .mask = NULL,
             .duration =
                 Dict_get(frames->vals[i]._dict_, "duration", EMPTYVAL)._int_};
 
-        Dict_set(animation->all_frames, current_frame->name.cstring, OBJ,
+        Dict_set(animation->all_frames, frames->keys[i].cstring, OBJ,
                  dynval(_obj_, current_frame));
         UnloadImage(sub_image);
     }
@@ -166,13 +165,15 @@ error:
 error_int Animation_update(Node node) {
     check(node, "node is NULL");
     Animation animation = (Animation)node->attr;
+    check(animation, "animation is NULL");
 
     // if not enough time has passed just return
     if ((GetTime() - animation->last_set_frame_time) < animation->frame_time) {
         return 0;
     }
     // otherwise, update the frame
-    // animation->frame_index = 1;
+    check(!Animation_next_frame_index(node), "update frame index failed");
+    check(!Animation_set_frame(node), "set frame failed");
     return 0;
 error:
     return -1;
@@ -183,6 +184,7 @@ error_int Animation_set_state(Node node, Lstring state, Vector2 direction) {
 }
 error_int Animation_set_reel(Node node) { return 0; }
 error_int Animation_set_frame(Node node) { return 0; }
+error_int Animation_next_frame_index(Node node) { return 0; }
 error_int Animation_advance(Node node, void *end) {
     return 0;
 } // may not be needed
@@ -206,7 +208,7 @@ int main() {
     node->init =
         ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);
-    Dict_print(((Animation)node->attr)->animation);
+    Dict_debug_print(((Animation)node->attr)->all_frames);
     node = node->delete (node);
     yaml = Dict_delete(yaml);
     CloseWindow();

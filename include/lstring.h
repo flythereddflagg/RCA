@@ -17,6 +17,7 @@ struct LstringData {
     bool on_heap;
 };
 Lstring to_Lstring(char *cstring);
+Lstring Lstring_from_length(size_t length);
 Lstring Lstring_delete(Lstring str);
 Lstring Lstring_new(char *cstring);
 Lstring Lstring_set(Lstring old, char *cstring);

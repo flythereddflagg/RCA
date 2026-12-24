@@ -16,6 +16,17 @@ Lstring Lstring_delete(Lstring str) {
     return LSTRING_NULL;
 }
 
+Lstring Lstring_from_length(size_t length) {
+    Lstring str = {.length = length,
+                   .cstring = (char *)malloc(sizeof(char) * (str.length + 1)),
+                   .on_heap = true};
+    check_mem(str.cstring);
+    // guarentee all Lstrings are null terminated upon creation
+    str.cstring[str.length] = '\0';
+error:
+    return str;
+}
+
 Lstring Lstring_new(char *cstring) {
     check(cstring, "invalid string supplied");
     Lstring str = {.length = strnlen(cstring, MAX_LSTRING_LEN),

@@ -19,7 +19,6 @@ typedef struct ReelData *Reel;
 typedef struct AnimationData *Animation;
 
 struct FrameData {
-    Lstring name;
     Texture2D image;
     BitMask mask;
     size_t duration;
@@ -54,5 +53,6 @@ error_int Animation_set_state(Node node, Lstring state, Vector2 direction);
 error_int Animation_set_reel(Node node);
 error_int Animation_set_frame(Node node);
 error_int Animation_advance(Node node, void *end); // may not be needed
+error_int Animation_next_frame_index(Node node);
 
 #endif
