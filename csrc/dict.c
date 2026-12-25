@@ -182,6 +182,13 @@ error:
     return _default;
 }
 
+void *Dict_get_obj(Dict dict, char *cstring) {
+    void *obj = Dict_get(dict, cstring, EMPTYVAL)._obj_;
+    check(obj, "get object failed");
+error:
+    return obj;
+}
+
 bool Dict_key_in(Dict dict, char *key) {
     Lstring key_in = Lstring_new(key);
     check(dict, "dict is NULL");

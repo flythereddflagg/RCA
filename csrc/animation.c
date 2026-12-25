@@ -180,7 +180,35 @@ error:
 }
 
 error_int Animation_set_state(Node node, Lstring state, Vector2 direction) {
+    check(node, "node is NULL");
+    Animation animation = (Animation)node->attr;
+    check(animation, "animation is NULL");
+    Reel current = (Reel)Dict_get_obj(animation->animation, state.cstring);
+    check(current, "current retrieval failed");
+
+    bool set_reel = false;
+
+    // update if animation changed
+    if (!Lstring_equal(state, animation->state)) {
+        set_reel = true;
+        animation->state = Lstring_set(animation->state, state.cstring);
+        animation->active = !current->repeat;
+    }
+
+    // update direction if it is has changed
+    if ((direction.x || direction.y) &&
+        (direction.x != animation->direction.x ||
+         direction.y != animation->direction.y)) {
+        set_reel = true;
+    }
+
+    if (set_reel) {
+        Animation_set_reel(node);
+    }
+
     return 0;
+error:
+    return -1;
 }
 error_int Animation_set_reel(Node node) { return 0; }
 error_int Animation_set_frame(Node node) { return 0; }

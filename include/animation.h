@@ -43,6 +43,7 @@ struct AnimationData {
     ValArray sequence;
     Dict animation;
     Dict all_frames;
+    Vector2 direction;
 };
 
 error_int Animation_setup(Node node);

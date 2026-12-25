@@ -53,6 +53,7 @@ Dict Dict_new();
 Dict Dict_copy(Dict dict);
 Dict Dict_delete(Dict dict);
 error_int Dict_expand(Dict dict);
+void *Dict_get_obj(Dict dict, char *cstring);
 int test_dict();
 
 struct ValArrayData {
