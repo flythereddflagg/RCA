@@ -88,7 +88,7 @@ error_int Dict_expand(Dict dict) {
         if (!keys[i].cstring) {
             continue;
         }
-        check(!Dict_set(dict, keys[i].cstring, types[i], vals[i]),
+        check(!Dict_blind_set(dict, keys[i].cstring, types[i], vals[i]),
               "expansion set error for '%s'", keys[i].cstring);
         keys[i] = Lstring_delete(keys[i]);
     }
@@ -207,8 +207,9 @@ error:
 
 error_int Dict_sync_with(Dict dict, Dict new_vals) {
     /*
-     * overwrites values in 'dict' with those in 'new_vals', it then copies all
-     * data from dict into new_vals so that both dicts are "synced"
+     * overwrites values in 'dict' with those in 'new_vals', it then clears all
+     * of 'new_vals' and blind-copies all data from dict into new_vals so that
+     * both dicts are "synced"
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
@@ -220,6 +221,10 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
                         new_vals->vals[i]),
               "dict update failed on key '%s'", new_vals->keys[i].cstring);
     }
+    for (int i = 0; i < new_vals->size; i++) {
+        Lstring_delete(new_vals->keys[i]);
+    }
+    Dict_clear(new_vals);
     for (int i = 0; i < dict->size; i++) {
         if (!dict->keys[i].cstring) {
             continue;

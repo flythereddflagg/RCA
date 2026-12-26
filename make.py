@@ -117,6 +117,11 @@ def mem_check(tests:list[str]):
         RUN_CMD(f"valgrind --leak-check=full ./{OUT}")
         print(f"\n--- MEM TEST OF {main} COMPLETE ---")
 
+def mem_run():
+    build()
+    RUN_CMD(f"valgrind --leak-check=full ./{OUT}")
+    print(f"\n--- MEM TEST COMPLETE ---")
+
 def run():
     build()
     RUN_CMD(f"./{OUT}")

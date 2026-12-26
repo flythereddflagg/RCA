@@ -42,6 +42,7 @@ Dict Dict_delete(Dict dict);
 int Dict_hash(const Lstring key);
 int Dict_get_index(const Dict dict, const Lstring key);
 int Dict_set(Dict dict, char *cstring, DynType type, DynValue val);
+int Dict_blind_set(Dict dict, char *cstring, DynType type, DynValue val);
 int Dict_delkey(Dict dict, char *cstring);
 DynValue Dict_get(Dict dict, char *cstring, DynValue _default);
 bool Dict_key_in(Dict dict, char *key);
