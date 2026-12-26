@@ -38,6 +38,19 @@ error:
         .id = 0, .width = 0, .height = 0, .mipmaps = 0, .format = 0};
 }
 
+Texture2D Sprite_set_texture_image(Sprite sprite, Texture2D img) {
+    /*returns the old image so it can be deleted, null otherwise*/
+    check(sprite, "sprite is NULL");
+    check(IsTextureValid(img), "Invalid image loaded");
+    Texture2D to_return = sprite->image;
+    sprite->image = img;
+
+    return to_return;
+error:
+    return (Texture2D){
+        .id = 0, .width = 0, .height = 0, .mipmaps = 0, .format = 0};
+}
+
 BitMask Sprite_set_mask(Sprite sprite, BitMask mask) {
     /*returns the old mask so it can be deleted, null on error*/
     check(sprite, "sprite is NULL");

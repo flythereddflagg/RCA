@@ -12,6 +12,7 @@
 #include <stdbool.h>
 
 #define NAME_LEN 512
+#define ASPRITE_KEY_LEN 80
 #define PAIR 2
 
 typedef struct FrameData *Frame;
@@ -36,7 +37,6 @@ struct AnimationData {
     Lstring default_state;
     double last_set_frame_time;
     bool active;
-    ObjList frame_counter;
     size_t frame_index;
     double frame_time;
     Lstring path_prefix;
@@ -50,10 +50,8 @@ error_int Animation_setup(Node node);
 error_int Animation_update(Node node);
 Node Animation_delete(Node node);
 error_int Animation_load(Node node);
-error_int Animation_set_state(Node node, Lstring state, Vector2 direction);
+error_int Animation_set_state(Node node, char *state, Vector2 direction);
 error_int Animation_set_reel(Node node);
 error_int Animation_set_frame(Node node);
-error_int Animation_advance(Node node, void *end); // may not be needed
-error_int Animation_next_frame_index(Node node);
 
 #endif

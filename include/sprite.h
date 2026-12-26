@@ -17,6 +17,7 @@ struct SpriteData {
 Sprite Sprite_delete(Sprite sprite);
 Sprite Sprite_new(char *image_path, Vector2 position, Node parent);
 Texture2D Sprite_set_image(Sprite sprite, Image img);
+Texture2D Sprite_set_texture_image(Sprite sprite, Texture2D img);
 BitMask Sprite_set_mask(Sprite sprite, BitMask mask);
 bool Sprite_collide_any(Sprite sprite, NodeGroup group);
 

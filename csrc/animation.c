@@ -15,7 +15,6 @@ error_int Animation_setup(Node node) {
     animation->state = animation->default_state;
     animation->last_set_frame_time = 0;
     animation->active = false;
-    animation->frame_counter = ObjList_new();
     animation->frame_index = 0;
     animation->frame_time = 0;
     animation->path_prefix =
@@ -55,9 +54,6 @@ Node Animation_delete(Node node) {
             }
         }
         animation->animation = Dict_delete(animation->animation);
-    }
-    if (animation->frame_counter) {
-        animation->frame_counter = ObjList_delete(animation->frame_counter);
     }
 
     if (node->attr) {
@@ -108,6 +104,8 @@ error_int Animation_load(Node node) {
                 },
             .meta = frame_tag,
             .repeat = repeat};
+        check(reel->frames[0] <= reel->frames[1],
+              "invalid frame range {%d, %d}", reel->frames[0], reel->frames[1]);
         Dict_set(animation->animation, state.cstring, OBJ, dynval(_obj_, reel));
     }
     Frame current_frame = NULL;
@@ -167,31 +165,47 @@ error_int Animation_update(Node node) {
     Animation animation = (Animation)node->attr;
     check(animation, "animation is NULL");
 
-    // if not enough time has passed just return
+    // if not enough time has passed, just return
     if ((GetTime() - animation->last_set_frame_time) < animation->frame_time) {
         return 0;
     }
-    // otherwise, update the frame
-    check(!Animation_next_frame_index(node), "update frame index failed");
+    // otherwise, update the frame index, and the reel, if necessary
+    Lstring state = animation->state;
+    Reel current = (Reel)Dict_get_obj(animation->animation, state.cstring);
+    check(current, "current reel retrieval failed");
+    if (animation->frame_index < current->frames[1]) {
+        animation->frame_index++;
+    } else {
+        if (current->repeat) {
+            animation->frame_index = current->frames[0];
+        } else {
+            // if non-repeating reel is done, return to default reel
+            animation->active = false;
+            animation->state = animation->default_state;
+            Animation_set_reel(node);
+            return 0;
+        }
+    }
+    // then update the frame
     check(!Animation_set_frame(node), "set frame failed");
     return 0;
 error:
     return -1;
 }
 
-error_int Animation_set_state(Node node, Lstring state, Vector2 direction) {
+error_int Animation_set_state(Node node, char *state, Vector2 direction) {
     check(node, "node is NULL");
     Animation animation = (Animation)node->attr;
     check(animation, "animation is NULL");
-    Reel current = (Reel)Dict_get_obj(animation->animation, state.cstring);
+    Reel current = (Reel)Dict_get_obj(animation->animation, state);
     check(current, "current retrieval failed");
 
     bool set_reel = false;
 
     // update if animation changed
-    if (!Lstring_equal(state, animation->state)) {
+    if (!Lstring_equal(to_Lstring(state), animation->state)) {
         set_reel = true;
-        animation->state = Lstring_set(animation->state, state.cstring);
+        animation->state = Lstring_set(animation->state, state);
         animation->active = !current->repeat;
     }
 
@@ -210,12 +224,52 @@ error_int Animation_set_state(Node node, Lstring state, Vector2 direction) {
 error:
     return -1;
 }
-error_int Animation_set_reel(Node node) { return 0; }
-error_int Animation_set_frame(Node node) { return 0; }
-error_int Animation_next_frame_index(Node node) { return 0; }
-error_int Animation_advance(Node node, void *end) {
+error_int Animation_set_reel(Node node) {
+    check(node, "node is NULL");
+    Animation animation = (Animation)node->attr;
+    check(animation, "animation is NULL");
+    Lstring state = animation->state;
+    Reel current = (Reel)Dict_get_obj(animation->animation, state.cstring);
+    check(current, "current reel retrieval failed");
+    animation->frame_index = current->frames[0];
+    check(!Animation_set_frame(node), "set frame failed");
     return 0;
-} // may not be needed
+error:
+    return -1;
+}
+error_int Animation_set_frame(Node node) {
+    check(node, "node is NULL");
+    Animation animation = (Animation)node->attr;
+    check(animation, "animation is NULL");
+    char *format_str = "%s %d.asprite";
+    char name_data[ASPRITE_KEY_LEN] = {'\0'};
+    char tmp_data[ASPRITE_KEY_LEN] = {'\0'};
+    char *name = &name_data[0];
+    char *tmp_nm = &tmp_data[0];
+    char *example_key = NULL;
+    int frame_index = 0;
+    for (int i = 0; i < animation->all_frames->size; i++) {
+        if (animation->all_frames->keys[i].cstring) {
+            example_key = animation->all_frames->keys[i].cstring;
+            break;
+        }
+    }
+    check(example_key, "could not find a valid key");
+    sscanf(example_key, format_str, tmp_nm, &frame_index);
+    frame_index = animation->frame_index;
+    snprintf(name, ASPRITE_KEY_LEN - strlen(format_str), format_str, tmp_nm,
+             frame_index);
+    Frame current = Dict_get_obj(animation->all_frames, name);
+    check(current, "current frame retrieval failed");
+    Texture2D image =
+        Sprite_set_texture_image(node->parent->sprite, current->image);
+    check(image.id, "image set failed");
+    animation->frame_time = current->duration;
+    animation->last_set_frame_time = GetTime();
+    return 0;
+error:
+    return -1;
+}
 
 #ifdef __ANIMATION_TEST__
 int main() {
@@ -237,6 +291,7 @@ int main() {
         ValArray_get_at(Dict_get(yaml, "children", EMPTYVAL)._arr_, 0)._dict_;
     Animation_setup(node);
     Dict_debug_print(((Animation)node->attr)->all_frames);
+    Animation_set_state(node, "silent", Vector2Zero());
     node = node->delete (node);
     yaml = Dict_delete(yaml);
     CloseWindow();
