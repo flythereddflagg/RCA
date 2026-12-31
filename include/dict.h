@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #define INITAL_DICT_SIZE 2
+#define DICT_KEY_LENGTH 32
 #define HASHPRIME 31
 #define NO_NEXT -1
 #define dynval(T, V)                                                           \

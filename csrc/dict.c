@@ -182,6 +182,19 @@ error:
     return _default;
 }
 
+DynType Dict_get_type(Dict dict, char *cstring) {
+    check(dict, "invalid dict supplied");
+    check(cstring && cstring[0], "invalid key '%s' supplied", cstring);
+    Lstring key = to_Lstring(cstring);
+    int index = Dict_get_index(dict, key);
+    check_debug(Lstring_equal(dict->keys[index], key),
+                "key '" LSTRING_FMT "' not found!", Lstring_format(key));
+    return dict->types[index];
+
+error:
+    return NONE;
+}
+
 void *Dict_get_obj(Dict dict, char *cstring) {
     void *obj = Dict_get(dict, cstring, EMPTYVAL)._obj_;
     check(obj, "get object failed");
@@ -433,6 +446,9 @@ error:
 }
 
 Dict Dict_delete(Dict dict) {
+    // // then clear and delete the new dict to transfer ownership of the items
+    // check(!Dict_clear(new_yaml_dict), "yaml clear failed");
+    // new_yaml_dict = Dict_delete(new_yaml_dict);
     if (dict) {
         for (int i = 0; i < dict->size; i++) {
             dict->keys[i] = Lstring_delete(dict->keys[i]);
@@ -454,6 +470,31 @@ Dict Dict_delete(Dict dict) {
         free(dict);
     }
     return NULL;
+}
+
+DynValue Dict_get_from_path(Dict dict, char *cstring, DynValue _default) {
+    check(dict, "invalid dict supplied");
+    check(cstring && cstring[0], "invalid key '%s' supplied", cstring);
+
+    char key_buffer[DICT_KEY_LENGTH] = {'\0'};
+    char *key = &key_buffer[0];
+    int offset = 0;
+    DynValue current = dynval(_dict_, dict);
+    int scan_result = 1;
+    for (int scan_result = 1; scan_result == 1; cstring += offset) {
+        scan_result = sscanf(cstring, "/%s%n", key, &offset);
+        check(offset < DICT_KEY_LENGTH, "Buffer size exceeded!");
+        check(Dict_get_type(current._dict_, key) == DICT, "Type error in dict");
+        current = Dict_get(current._dict_, key, EMPTYVAL);
+        check(current._obj_, "Invalid value found!");
+    }
+    check(!scan_result, "invalid string found!");
+    check(scan_result != EOF, "invalid string found!");
+
+    return current;
+
+error:
+    return _default;
 }
 
 #ifdef __DICT_TEST__
@@ -505,9 +546,43 @@ error_int test_dict() {
     return 0;
 }
 
+#include "yaml_parse.h"
+
+error_int test_sync() {
+    char *player_path = "assets/actor/player.yaml";
+    Dict yaml_dict = YamlParse_process_yaml_file(player_path)._dict_;
+    char *dict_path = "/"
+    Dict yaml_path = Dict_get_from_path(yaml_dict, , EMPTYVAL)._dict_;
+    // Dict new_yaml_dict = YamlParse_process_yaml_file(yaml)._dict_;
+    // // sync the two dicts
+    // check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
+    // // then clear and delete the new dict to transfer ownership of the items
+    // check(!Dict_clear(new_yaml_dict), "yaml clear failed");
+    // new_yaml_dict = Dict_delete(new_yaml_dict);
+    yaml_dict = Dict_delete(yaml_dict);
+    return 0;
+}
+
+error_int test_scanf() {
+    char line[] = "100 185 400 11 1000";
+    char *data = line;
+    int offset;
+    int n;
+    int sum = 0;
+
+    while (sscanf(data, " %d%n", &n, &offset) == 1) {
+        sum += n;
+        data += offset;
+        printf("read: %5d; sum = %5d; offset = %5d\n", n, sum, offset);
+    }
+
+    printf("sum = %d\n", sum);
+    return 0;
+}
+
 int main() {
     log_info("compile successful");
-    test_dict();
-    return 0;
+
+    return test_dict() || test_sync() || test_scanf();
 }
 #endif
