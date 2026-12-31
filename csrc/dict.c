@@ -217,11 +217,10 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
         if (!new_vals->keys[i].cstring) {
             continue;
         }
+        debug("%s", new_vals->keys[i].cstring);
         check(!Dict_set(dict, new_vals->keys[i].cstring, new_vals->types[i],
                         new_vals->vals[i]),
               "dict update failed on key '%s'", new_vals->keys[i].cstring);
-    }
-    for (int i = 0; i < new_vals->size; i++) {
         Lstring_delete(new_vals->keys[i]);
     }
     Dict_clear(new_vals);
@@ -229,6 +228,8 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
         if (!dict->keys[i].cstring) {
             continue;
         }
+        debug("%s", new_vals->keys[i].cstring);
+
         // use blind set to avoid double free issues
         check(!Dict_blind_set(new_vals, dict->keys[i].cstring, dict->types[i],
                               dict->vals[i]),
