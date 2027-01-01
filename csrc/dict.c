@@ -88,9 +88,8 @@ error_int Dict_expand(Dict dict) {
         if (!keys[i].cstring) {
             continue;
         }
-        check(!Dict_blind_set(dict, keys[i].cstring, types[i], vals[i]),
+        check(!Dict_blind_set(dict, keys[i], types[i], vals[i]),
               "expansion set error for '%s'", keys[i].cstring);
-        keys[i] = Lstring_delete(keys[i]);
     }
     free(keys);
     free(types);
@@ -126,15 +125,24 @@ error:
     return -1;
 }
 
-error_int Dict_blind_set(Dict dict, char *cstring, DynType type, DynValue val) {
+error_int Dict_blind_set(Dict dict, Lstring key, DynType type, DynValue val) {
     /* like Dict_set but it does not delete substructs */
     check(dict, "invalid dict supplied");
-    check(cstring && cstring[0], "invalid key supplied: '%s'", cstring);
-    Lstring key = Lstring_new(cstring);
+    check(key.cstring && key.cstring[0], "invalid key supplied: '%s'",
+          key.cstring);
     int index = Dict_get_index(dict, key);
     check(index >= 0 && index < dict->size, "Index error '%d'", index);
 
-    dict->keys[index] = Lstring_delete(dict->keys[index]);
+    if (dict->keys[index].cstring) {
+        dict->keys[index] = Lstring_delete(dict->keys[index]);
+        // if a substruct exists, delete it
+        if (dict->types[index] == DICT)
+            dict->vals[index]._dict_ = Dict_delete(dict->vals[index]._dict_);
+        else if (dict->types[index] == ARR)
+            dict->vals[index]._arr_ = ValArray_delete(dict->vals[index]._arr_);
+        else if (dict->types[index] == STR)
+            dict->vals[index]._str_ = Lstring_delete(dict->vals[index]._str_);
+    }
     // overwrite substructs and values indiscriminantly
     dict->keys[index] = key;
     dict->types[index] = type;
@@ -218,15 +226,21 @@ error:
     return false;
 }
 
-error_int Dict_sync_with(Dict dict, Dict new_vals) {
+error_int Dict_union(Dict dict, Dict new_vals) {
     /*
-     * overwrites values in 'dict' with those in 'new_vals', it then clears all
-     * of 'new_vals' and blind-copies all data from dict into new_vals so that
-     * both dicts are "synced"
+     * blind overwrites values in 'dict' with those in 'new_vals', it then
+     * clears all of 'new_vals' to transfer ownership
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
-    
+    for (int i = 0; i < new_vals->size; i++) {
+        if (new_vals->keys[i].cstring == NULL) {
+            continue;
+        }
+        Dict_blind_set(dict, new_vals->keys[i], new_vals->types[i],
+                       new_vals->vals[i]);
+    }
+    Dict_clear(new_vals);
     return 0;
 error:
     return -1;
@@ -554,16 +568,16 @@ error_int test_sync() {
         Dict_get_from_path(yaml_dict, dict2_path, EMPTYVAL)._str_;
     debug("%s", yaml_path.cstring);
     Dict new_yaml_dict = YamlParse_process_yaml_file(yaml_path.cstring)._dict_;
-    
+
     Dict_debug_print(init);
     Dict_debug_print(new_yaml_dict);
 
     // sync the two dicts
-    check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
+    check(!Dict_union(new_yaml_dict, init), "yaml update failed");
 
     Dict_debug_print(init);
     Dict_debug_print(new_yaml_dict);
-    
+
     yaml_dict = Dict_delete(yaml_dict);
     new_yaml_dict = Dict_delete(new_yaml_dict);
     return 0;

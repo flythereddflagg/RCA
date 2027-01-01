@@ -30,6 +30,8 @@ intro_scene: ./assets/scene/intro.yaml
 new_game_scene: ./assets/scene/red_castle_valley.yaml
 new_game_add_in:
   - yaml: ./assets/actor/player.yaml
+    # type: Player
+
     # start: [338,450] # red castle valley
     # start: [892,150] # red castle valley
     start: [548,684] # red castle valley
