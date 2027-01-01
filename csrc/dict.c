@@ -481,32 +481,34 @@ DynValue Dict_get_from_path(Dict dict, char *cstring, DynValue _default) {
     int offset = 0;
     int array_index = INVALID_INDEX;
     DynValue current = dynval(_dict_, dict);
-    DynType cur_type = NONE;
-    int scan_result = 1;
-    for (int scan_result = 1; scan_result > 0; cstring += offset) {
-        scan_result =
-            sscanf(cstring, YAML_PATH_FORMAT, key, &array_index, &offset);
-        check(offset < DICT_KEY_LENGTH, "Buffer size exceeded!");
-        cur_type = Dict_get_type(current._dict_, key);
-        debug("%s, %d, %d, type: %d", key, array_index, scan_result, cur_type);
-        check(cur_type!=NONE, "NONE type detected for key '%s'", key);
-        if (!(cur_type == DICT || cur_type == ARR)) {
-            break;
+    DynType cur_type = DICT;
+    size_t cstring_length = strnlen(cstring, MAX_LSTRING_LEN);
+
+    for (char *cstring_start = cstring;
+         (size_t)(cstring - cstring_start) < cstring_length;
+         cstring += offset) {
+        check(sscanf(cstring, YAML_PATH_FORMAT, key, &array_index, &offset),
+              "Scan failed!");
+        check(cur_type != NONE, "NONE type detected");
+        if (cur_type == DICT) {
+            check(offset < DICT_KEY_LENGTH, "Buffer size exceeded!");
+            check(key && *key, "empty key scanned!");
+            cur_type = Dict_get_type(current._dict_, key);
+            check(cur_type != NONE, "NONE type detected");
+            current = Dict_get(current._dict_, key, EMPTYVAL);
+            check(current._obj_, "NULL object detected");
         }
-        current = Dict_get(current._dict_, key, EMPTYVAL);
-        check(current._obj_, "Invalid value found!");
         if (cur_type == ARR) {
-            check(array_index != INVALID_INDEX, "No valid index extracted");
+            cur_type = ValArray_type_at(current._arr_, array_index);
+            check(cur_type != NONE, "NONE type detected");
             current = ValArray_get_at(current._arr_, array_index);
+            check(current._obj_, "NULL object detected");
         }
+        // reset for next loop
         array_index = INVALID_INDEX;
-        cur_type = NONE;
         memset(key, '\0', DICT_KEY_LENGTH);
-        debug("%p", current._obj_);
     }
-    check(scan_result != EOF, "invalid string found!");
     check(current._obj_, "Invalid value found!");
-    debug("%p", current._obj_);
     return current;
 
 error:
@@ -566,19 +568,25 @@ error_int test_dict() {
 
 error_int test_sync() {
     char *init_path = "assets/init.yaml";
+    char *dict_path = "/new_game_add_in[0]";
+    char *dict2_path = "/new_game_add_in[0]/yaml";
     Dict yaml_dict = YamlParse_process_yaml_file(init_path)._dict_;
-    Dict init =
-        Dict_get_from_path(yaml_dict, "/new_game_add_in[0]", EMPTYVAL)._dict_;
+    Dict init = Dict_get_from_path(yaml_dict, dict_path, EMPTYVAL)._dict_;
     Lstring yaml_path =
-        Dict_get_from_path(yaml_dict, "/new_game_add_in[0]/yaml", EMPTYVAL)
-            ._str_;
+        Dict_get_from_path(yaml_dict, dict2_path, EMPTYVAL)._str_;
     debug("%s", yaml_path.cstring);
     Dict new_yaml_dict = YamlParse_process_yaml_file(yaml_path.cstring)._dict_;
+    Dict_debug_print(init);
+    Dict_debug_print(new_yaml_dict);
+
     // sync the two dicts
     check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
     // then clear and delete the new dict to transfer ownership of the items
     check(!Dict_clear(new_yaml_dict), "yaml clear failed");
-    new_yaml_dict = Dict_delete(new_yaml_dict);
+
+    Dict_debug_print(init);
+    Dict_debug_print(new_yaml_dict);
+    
     yaml_dict = Dict_delete(yaml_dict);
     new_yaml_dict = Dict_delete(new_yaml_dict);
     return 0;
