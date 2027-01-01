@@ -229,7 +229,7 @@ error:
 error_int Dict_union(Dict dict, Dict new_vals) {
     /*
      * blind overwrites values in 'dict' with those in 'new_vals', it then
-     * clears all of 'new_vals' to transfer ownership
+     * clears 'new_vals' to transfer ownership to dict
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
