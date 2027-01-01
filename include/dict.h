@@ -9,6 +9,8 @@
 #define DICT_KEY_LENGTH 32
 #define HASHPRIME 31
 #define NO_NEXT -1
+#define INVALID_INDEX -43
+#define YAML_PATH_FORMAT "/%[A-Z_a-z][%d]%n"
 #define dynval(T, V)                                                           \
     (DynValue) { .T = V }
 #define EMPTYVAL                                                               \

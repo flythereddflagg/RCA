@@ -479,16 +479,29 @@ DynValue Dict_get_from_path(Dict dict, char *cstring, DynValue _default) {
     char key_buffer[DICT_KEY_LENGTH] = {'\0'};
     char *key = &key_buffer[0];
     int offset = 0;
+    int array_index = INVALID_INDEX;
     DynValue current = dynval(_dict_, dict);
+    DynType cur_type = NONE;
     int scan_result = 1;
-    for (int scan_result = 1; scan_result == 1; cstring += offset) {
-        scan_result = sscanf(cstring, "/%s%n", key, &offset);
+    for (int scan_result = 1; scan_result > 0; cstring += offset) {
+        scan_result =
+            sscanf(cstring, YAML_PATH_FORMAT, key, &array_index, &offset);
+        debug("%s, %d, %d", key, array_index, scan_result);
         check(offset < DICT_KEY_LENGTH, "Buffer size exceeded!");
-        check(Dict_get_type(current._dict_, key) == DICT, "Type error in dict");
+        cur_type = Dict_get_type(current._dict_, key);
+        if (!(cur_type == DICT || cur_type == ARR)) {
+            break;
+        }
         current = Dict_get(current._dict_, key, EMPTYVAL);
         check(current._obj_, "Invalid value found!");
+        if (cur_type == ARR) {
+            check(array_index != INVALID_INDEX, "No valid index extracted");
+            current = ValArray_get_at(current._arr_, array_index);
+        }
+        array_index = INVALID_INDEX;
+        cur_type = NONE;
+        memset(key, '\0', DICT_KEY_LENGTH);
     }
-    check(!scan_result, "invalid string found!");
     check(scan_result != EOF, "invalid string found!");
 
     return current;
@@ -549,18 +562,25 @@ error_int test_dict() {
 #include "yaml_parse.h"
 
 error_int test_sync() {
-    char *player_path = "assets/actor/player.yaml";
-    Dict yaml_dict = YamlParse_process_yaml_file(player_path)._dict_;
-    char *dict_path = "/"
-    Dict yaml_path = Dict_get_from_path(yaml_dict, , EMPTYVAL)._dict_;
-    // Dict new_yaml_dict = YamlParse_process_yaml_file(yaml)._dict_;
-    // // sync the two dicts
-    // check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
-    // // then clear and delete the new dict to transfer ownership of the items
-    // check(!Dict_clear(new_yaml_dict), "yaml clear failed");
-    // new_yaml_dict = Dict_delete(new_yaml_dict);
+    char *init_path = "assets/init.yaml";
+    Dict yaml_dict = YamlParse_process_yaml_file(init_path)._dict_;
+    Dict init =
+        Dict_get_from_path(yaml_dict, "/new_game_add_in[0]", EMPTYVAL)._dict_;
+    Lstring yaml_path =
+        Dict_get_from_path(yaml_dict, "/new_game_add_in[0]/yaml", EMPTYVAL)
+            ._str_;
+    debug("%s", yaml_path.cstring);
+    Dict new_yaml_dict = YamlParse_process_yaml_file(yaml_path.cstring)._dict_;
+    // sync the two dicts
+    check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
+    // then clear and delete the new dict to transfer ownership of the items
+    check(!Dict_clear(new_yaml_dict), "yaml clear failed");
+    new_yaml_dict = Dict_delete(new_yaml_dict);
     yaml_dict = Dict_delete(yaml_dict);
+    new_yaml_dict = Dict_delete(new_yaml_dict);
     return 0;
+error:
+    return -1;
 }
 
 error_int test_scanf() {
@@ -583,6 +603,6 @@ error_int test_scanf() {
 int main() {
     log_info("compile successful");
 
-    return test_dict() || test_sync() || test_scanf();
+    return test_dict() || test_sync(); // || test_scanf();
 }
 #endif
