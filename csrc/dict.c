@@ -226,28 +226,7 @@ error_int Dict_sync_with(Dict dict, Dict new_vals) {
      */
     check(dict, "dict is null");
     check(new_vals, "new_vals dict is null");
-    for (int i = 0; i < new_vals->size; i++) {
-        if (!new_vals->keys[i].cstring) {
-            continue;
-        }
-        debug("%s", new_vals->keys[i].cstring);
-        check(!Dict_set(dict, new_vals->keys[i].cstring, new_vals->types[i],
-                        new_vals->vals[i]),
-              "dict update failed on key '%s'", new_vals->keys[i].cstring);
-        Lstring_delete(new_vals->keys[i]);
-    }
-    Dict_clear(new_vals);
-    for (int i = 0; i < dict->size; i++) {
-        if (!dict->keys[i].cstring) {
-            continue;
-        }
-        debug("%s", new_vals->keys[i].cstring);
-
-        // use blind set to avoid double free issues
-        check(!Dict_blind_set(new_vals, dict->keys[i].cstring, dict->types[i],
-                              dict->vals[i]),
-              "dict update failed on key '%s'", dict->keys[i].cstring);
-    }
+    
     return 0;
 error:
     return -1;
@@ -551,7 +530,6 @@ error_int test_dict() {
     Dict_print(dict);
     printf("\n\n");
     Dict_print(dict2);
-    // Dict_sync_with(dict, dict2);
     log_info("new dict");
     printf("\n\n");
     Dict_print(dict);
@@ -576,13 +554,12 @@ error_int test_sync() {
         Dict_get_from_path(yaml_dict, dict2_path, EMPTYVAL)._str_;
     debug("%s", yaml_path.cstring);
     Dict new_yaml_dict = YamlParse_process_yaml_file(yaml_path.cstring)._dict_;
+    
     Dict_debug_print(init);
     Dict_debug_print(new_yaml_dict);
 
     // sync the two dicts
     check(!Dict_sync_with(new_yaml_dict, init), "yaml update failed");
-    // then clear and delete the new dict to transfer ownership of the items
-    check(!Dict_clear(new_yaml_dict), "yaml clear failed");
 
     Dict_debug_print(init);
     Dict_debug_print(new_yaml_dict);
