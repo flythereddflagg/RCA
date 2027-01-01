@@ -50,7 +50,7 @@ int Dict_blind_set(Dict dict, Lstring key, DynType type, DynValue val);
 int Dict_delkey(Dict dict, char *cstring);
 DynValue Dict_get(Dict dict, char *cstring, DynValue _default);
 bool Dict_key_in(Dict dict, char *key);
-int Dict_union(Dict dict, Dict new_dict);
+int Dict_merge(Dict dict, Dict new_dict);
 int Dict_clear(Dict dict);
 void Dict_print(Dict dict);
 void Dict_debug_print(Dict dict);

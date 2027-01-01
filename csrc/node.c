@@ -146,13 +146,12 @@ Node Node_from_dict(Scene scene, Dict init) {
     Node node = NULL;
     char *yaml = Dict_get(init, "yaml", EMPTYVAL)._str_.cstring;
     if (yaml) {
-        Dict new_yaml_dict = YamlParse_process_yaml_file(yaml)._dict_;
-        // // sync the two dicts
-        check(!Dict_union(new_yaml_dict, init), "yaml update failed");
-
-        init = Dict_delete(init);
-        init = new_yaml_dict;
+        Dict sub_init = YamlParse_process_yaml_file(yaml)._dict_;
+        // merge sub_init into init
+        check(!Dict_merge(sub_init, init), "yaml update failed");
+        sub_init = Dict_delete(sub_init);
     }
+    // Dict_debug_print(init);
     node = Node_new();
     check(node, "node INIT failed");
     node->init = init;

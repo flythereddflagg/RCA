@@ -226,21 +226,31 @@ error:
     return false;
 }
 
-error_int Dict_union(Dict dict, Dict new_vals) {
+error_int Dict_merge(Dict dict, Dict merged_dict) {
     /*
-     * blind overwrites values in 'dict' with those in 'new_vals', it then
-     * clears 'new_vals' to transfer ownership to dict
+     * blind overwrites values in 'dict' with those in 'merged_dict', it then
+     * clears 'merged_dict' to transfer ownership to dict then copies over 
+     * to merged_dict and clears dict so that the values end up in new vals
+     * ends up with dict being blank and all values written to merged_dict
      */
     check(dict, "dict is null");
-    check(new_vals, "new_vals dict is null");
-    for (int i = 0; i < new_vals->size; i++) {
-        if (new_vals->keys[i].cstring == NULL) {
+    check(merged_dict, "merged_dict dict is null");
+    for (int i = 0; i < merged_dict->size; i++) {
+        if (merged_dict->keys[i].cstring == NULL) {
             continue;
         }
-        Dict_blind_set(dict, new_vals->keys[i], new_vals->types[i],
-                       new_vals->vals[i]);
+        Dict_blind_set(dict, merged_dict->keys[i], merged_dict->types[i],
+                       merged_dict->vals[i]);
     }
-    Dict_clear(new_vals);
+    Dict_clear(merged_dict);
+    for (int i = 0; i < dict->size; i++) {
+        if (dict->keys[i].cstring == NULL) {
+            continue;
+        }
+        Dict_blind_set(merged_dict, dict->keys[i], dict->types[i],
+                       dict->vals[i]);
+    }
+    Dict_clear(dict);
     return 0;
 error:
     return -1;
@@ -573,7 +583,7 @@ error_int test_sync() {
     Dict_debug_print(new_yaml_dict);
 
     // sync the two dicts
-    check(!Dict_union(new_yaml_dict, init), "yaml update failed");
+    check(!Dict_merge(new_yaml_dict, init), "yaml update failed");
 
     Dict_debug_print(init);
     Dict_debug_print(new_yaml_dict);
