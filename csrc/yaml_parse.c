@@ -76,7 +76,7 @@ DynValue YamlParse_process_yaml_file(const char *filename) {
     yaml_event_t event;
     check(yaml_parser_initialize(&parser),
           "Failed to initialize YAML parser!\n");
-    check(fh, "Failed to open file!\n");
+    check(fh, "Failed to open file! \"%s\"\n", filename);
 
     yaml_parser_set_input_file(&parser, fh);
 
@@ -153,7 +153,9 @@ DynValue YamlParse_process_yaml_file(const char *filename) {
 error:
 
     yaml_parser_delete(&parser);
-    fclose(fh);
+    if (fh) {
+        fclose(fh);
+    }
     cur_key = Lstring_delete(cur_key);
     return out_obj;
 }

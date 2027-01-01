@@ -486,9 +486,10 @@ DynValue Dict_get_from_path(Dict dict, char *cstring, DynValue _default) {
     for (int scan_result = 1; scan_result > 0; cstring += offset) {
         scan_result =
             sscanf(cstring, YAML_PATH_FORMAT, key, &array_index, &offset);
-        debug("%s, %d, %d", key, array_index, scan_result);
         check(offset < DICT_KEY_LENGTH, "Buffer size exceeded!");
         cur_type = Dict_get_type(current._dict_, key);
+        debug("%s, %d, %d, type: %d", key, array_index, scan_result, cur_type);
+        check(cur_type!=NONE, "NONE type detected for key '%s'", key);
         if (!(cur_type == DICT || cur_type == ARR)) {
             break;
         }
@@ -501,9 +502,11 @@ DynValue Dict_get_from_path(Dict dict, char *cstring, DynValue _default) {
         array_index = INVALID_INDEX;
         cur_type = NONE;
         memset(key, '\0', DICT_KEY_LENGTH);
+        debug("%p", current._obj_);
     }
     check(scan_result != EOF, "invalid string found!");
-
+    check(current._obj_, "Invalid value found!");
+    debug("%p", current._obj_);
     return current;
 
 error:
