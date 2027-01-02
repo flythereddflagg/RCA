@@ -2,6 +2,10 @@
 #define __DICT_H__
 #include "dbg.h"
 #include "lstring.h"
+typedef struct DictData *Dict;
+typedef union DynValueData DynValue;
+typedef enum DynTypeData DynType;
+typedef struct ValArrayData *ValArray;
 #include "valarray.h"
 #include <stdlib.h>
 #include <string.h>
@@ -17,12 +21,6 @@
 #define EMPTYVAL                                                               \
     (DynValue) { ._obj_ = NULL }
 
-typedef struct DictData *Dict;
-typedef union DynValueData DynValue;
-typedef enum DynTypeData DynType;
-typedef struct ValArrayData *ValArray;
-void ValArray_print(ValArray arr);
-ValArray ValArray_delete(ValArray arr);
 enum DynTypeData { NONE, DICT, ARR, STR, INT, FLOAT, BOOL, OBJ };
 union DynValueData {
     Dict _dict_;
@@ -60,24 +58,5 @@ Dict Dict_delete(Dict dict);
 error_int Dict_expand(Dict dict);
 void *Dict_get_obj(Dict dict, char *cstring);
 int test_dict();
-
-struct ValArrayData {
-    int length;
-    DynValue *vals;
-    DynType *types;
-};
-ValArray ValArray_new();
-ValArray ValArray_delete(ValArray arr);
-DynValue ValArray_get_at(ValArray arr, int index);
-DynType ValArray_type_at(ValArray arr, int index);
-int ValArray_set_at(ValArray arr, int index, DynType type, DynValue val);
-int ValArray_append(ValArray arr, DynType type, DynValue val);
-int ValArray_insert(ValArray arr, int index, DynType type, DynValue val);
-DynValue ValArray_remove(ValArray arr, int index);
-bool ValArray_has_string(ValArray arr, char *cstring);
-int ValArray_extend(ValArray arr1, ValArray arr2);
-void ValArray_print(ValArray arr);
-ValArray ValArray_copy(ValArray arr);
-int test_arr();
 
 #endif

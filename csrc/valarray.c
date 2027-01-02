@@ -4,11 +4,13 @@
 
 ValArray ValArray_new() {
     // check(length > 0, "invalid length supplied");
-    ValArray arr = (ValArray)malloc(sizeof(struct ValArrayData) * VALARRAYSIZE);
+    ValArray arr =
+        (ValArray)malloc(sizeof(struct ValArrayData));
     check_mem(arr);
+    arr->size = INITAL_ARR_SIZE;
     arr->length = 0;
-    arr->vals = (DynValue *)malloc(sizeof(DynValue) * VALARRAYSIZE);
-    arr->types = (DynType *)malloc(sizeof(DynType) * VALARRAYSIZE);
+    arr->vals = (DynValue *)malloc(sizeof(DynValue) * INITAL_ARR_SIZE);
+    arr->types = (DynType *)malloc(sizeof(DynType) * INITAL_ARR_SIZE);
     check_mem(arr->vals);
     check_mem(arr->types);
     for (int i = 0; i < arr->length; i++) {
@@ -80,10 +82,36 @@ error:
 }
 error_int ValArray_append(ValArray arr, DynType type, DynValue val) {
     check(arr, "array is NULL");
-    check(arr->length <= VALARRAYSIZE, "Array is full");
+    // check(arr->length <= VALARRAYSIZE, "Array is full");
+    if (arr->length >= arr->size) {
+        ValArray_expand(arr);
+    }
     arr->length += 1;
     return ValArray_set_at(arr, arr->length - 1, type, val);
 error:
+    return -1;
+}
+error_int ValArray_expand(ValArray arr) {
+    check(arr, "array is NULL");
+    DynValue *vals = arr->vals;
+    DynType *types = arr->types;
+    
+    arr->size *= 2;
+    arr->vals = (DynValue*)malloc(arr->size * sizeof(DynValue));
+    check_mem(arr->vals); 
+    arr->types = (DynType*)malloc(arr->size * sizeof(DynType));
+    check_mem(arr->types);
+
+    memcpy(arr->vals, vals, arr->length*sizeof(DynValue));
+    memcpy(arr->types, types, arr->length*sizeof(DynType));
+    free(vals);
+    free(types);
+
+    return 0;
+error:
+    if (arr){
+        arr->size /= 2;
+    }
     return -1;
 }
 

@@ -229,7 +229,7 @@ error:
 error_int Dict_merge(Dict dict, Dict merged_dict) {
     /*
      * blind overwrites values in 'dict' with those in 'merged_dict', it then
-     * clears 'merged_dict' to transfer ownership to dict then copies over 
+     * clears 'merged_dict' to transfer ownership to dict then copies over
      * to merged_dict and clears dict so that the values end up in new vals
      * ends up with dict being blank and all values written to merged_dict
      */
