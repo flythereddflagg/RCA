@@ -1,5 +1,7 @@
 id: meatball
-type: MeatBall
+# type: MeatBall
+type: Node
+
 music:
   filename: ./assets/music/dim_on_top_of_spagoot.mp3
   tags:

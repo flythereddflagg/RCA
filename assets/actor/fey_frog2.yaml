@@ -1,7 +1,8 @@
 
 image: ./assets/actor/ossifrage/bird_character_base.png
 mask: ./assets/actor/dragon/hitmask.png
-type: FeyFrog
+# type: FeyFrog
+type: Decal
 
 children:
 - id: animation

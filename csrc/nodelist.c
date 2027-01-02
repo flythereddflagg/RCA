@@ -2,9 +2,10 @@
 #include "camerarca.h"
 #include "decal.h"
 #include "player.h"
+#include "animation.h"
 
 KeyFuncPair SETUP_FUNCS[] = {
-    kf_pair("Node", Node_setup),        kf_pair("Animation", Node_setup),
+    kf_pair("Node", Node_setup),        kf_pair("Animation3", Animation_setup),        kf_pair("Animation", Animation_setup),
     kf_pair("Backpack", Node_setup),    kf_pair("Cactus", Node_setup),
     kf_pair("Camera", CameraRCA_setup), kf_pair("Coin", Node_setup),
     kf_pair("CutScene", Node_setup),    kf_pair("Decal", Decal_setup),

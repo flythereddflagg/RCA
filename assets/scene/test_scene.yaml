@@ -21,3 +21,11 @@ nodes:
   smoothing: 0.05
   groups: [paused]
   # zoom: 1.5
+
+
+- yaml: assets/actor/meatball.yaml
+  id: meatball
+  # start: [704,230] # red castle valley
+  start: [100,250] # boss room
+  groups:
+    - foreground
